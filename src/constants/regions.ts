@@ -1,0 +1,365 @@
+import type { RegionDefinition, RegionId, RegionType } from '../types/game';
+
+export const REGION_TYPE_LABEL: Record<RegionType, string> = {
+  metropolis: '수도권 대도시',
+  city: '광역시',
+  province: '도 지역',
+  island: '섬 지역',
+};
+
+/**
+ * 한국 주요 지역(시·도) 17곳.
+ * - 출생 지역은 게임 시작 시 이 목록에서 무작위로 한 곳이 정해진다.
+ * - 지역마다 생활비·취업 기회·집값·월세·주요 산업이 다르다.
+ * - 여행으로 방문하면 해당 지역이 해금된다.
+ */
+export const REGIONS: RegionDefinition[] = [
+  {
+    id: 'seoul',
+    name: '서울특별시',
+    shortName: '서울',
+    type: 'metropolis',
+    typeLabel: REGION_TYPE_LABEL.metropolis,
+    mark: '서',
+    environment: '빌딩 숲과 아파트 단지가 이어진 대도시',
+    description:
+      '대한민국의 수도이자 가장 많은 사람이 모여 사는 도시. 교육·일자리·문화 시설이 밀집해 기회가 많지만 경쟁과 생활비도 높은 편이에요.',
+    tags: ['기회 많음', '경쟁 치열', '교통 발달', '생활비 높음'],
+    lat: 37.56,
+    lng: 126.99,
+    costIndex: 1.25,
+    jobOpportunity: 95,
+    housePrice: 950_000_000,
+    rentMonthly: 950_000,
+    industries: ['금융', 'IT', '미디어', '서비스'],
+  },
+  {
+    id: 'busan',
+    name: '부산광역시',
+    shortName: '부산',
+    type: 'city',
+    typeLabel: REGION_TYPE_LABEL.city,
+    mark: '부',
+    environment: '바다와 항구, 언덕길이 어우러진 해양 도시',
+    description:
+      '산과 바다가 함께 있는 대한민국 제2의 도시. 항구와 해수욕장, 따뜻한 사람들의 말투가 특징이에요.',
+    tags: ['해양 도시', '항구', '관광', '활기찬 상권'],
+    lat: 35.18,
+    lng: 129.07,
+    costIndex: 1.05,
+    jobOpportunity: 75,
+    housePrice: 420_000_000,
+    rentMonthly: 550_000,
+    industries: ['항만·물류', '관광', '영화·문화', '수산'],
+  },
+  {
+    id: 'daegu',
+    name: '대구광역시',
+    shortName: '대구',
+    type: 'city',
+    typeLabel: REGION_TYPE_LABEL.city,
+    mark: '대',
+    environment: '분지 지형에 섬유·의료 산업이 자리한 도시',
+    description:
+      '영남 내륙의 중심 도시. 여름이 무덥고 겨울이 추운 분지 지형이며, 섬유와 의료, 교육 도시로 알려져 있어요.',
+    tags: ['내륙 분지', '의료·교육', '섬유 산업', '더운 여름'],
+    lat: 35.87,
+    lng: 128.6,
+    costIndex: 1.0,
+    jobOpportunity: 68,
+    housePrice: 340_000_000,
+    rentMonthly: 450_000,
+    industries: ['의료', '섬유', '기계', '교육'],
+  },
+  {
+    id: 'incheon',
+    name: '인천광역시',
+    shortName: '인천',
+    type: 'city',
+    typeLabel: REGION_TYPE_LABEL.city,
+    mark: '인',
+    environment: '공항과 항만, 바다가 가까운 국제 도시',
+    description:
+      '국제공항과 항만을 품은 서해 관문 도시. 서울과 맞닿아 출퇴근이 편하고, 차이나타운과 섬들도 있어요.',
+    tags: ['국제공항', '항만', '서해', '서울 인접'],
+    lat: 37.45,
+    lng: 126.7,
+    costIndex: 1.12,
+    jobOpportunity: 76,
+    housePrice: 520_000_000,
+    rentMonthly: 650_000,
+    industries: ['물류·항공', '제조업', '무역'],
+  },
+  {
+    id: 'gwangju',
+    name: '광주광역시',
+    shortName: '광주',
+    type: 'city',
+    typeLabel: REGION_TYPE_LABEL.city,
+    mark: '광',
+    environment: '예술과 문화 시설이 모인 호남 중심 도시',
+    description:
+      '호남 지역의 중심 도시로, 예술과 문화, 민주화의 역사가 깊은 곳이에요. 음식 문화가 특히 풍부해요.',
+    tags: ['문화·예술', '호남 중심', '음식 문화', '역사'],
+    lat: 35.16,
+    lng: 126.85,
+    costIndex: 0.96,
+    jobOpportunity: 64,
+    housePrice: 290_000_000,
+    rentMonthly: 400_000,
+    industries: ['문화·예술', '광산업', '의료', '서비스'],
+  },
+  {
+    id: 'daejeon',
+    name: '대전광역시',
+    shortName: '대전',
+    type: 'city',
+    typeLabel: REGION_TYPE_LABEL.city,
+    mark: '대',
+    environment: '과학 단지와 교통 요지가 있는 충청 중심 도시',
+    description:
+      '충청권의 중심이자 교통의 요지. 연구·과학 단지가 모여 있어 과학 도시라는 별칭이 있어요.',
+    tags: ['교통 요지', '과학 연구', '충청 중심', '대학 도시'],
+    lat: 36.35,
+    lng: 127.38,
+    costIndex: 1.0,
+    jobOpportunity: 72,
+    housePrice: 350_000_000,
+    rentMonthly: 480_000,
+    industries: ['연구·과학', 'IT', '바이오'],
+  },
+  {
+    id: 'ulsan',
+    name: '울산광역시',
+    shortName: '울산',
+    type: 'city',
+    typeLabel: REGION_TYPE_LABEL.city,
+    mark: '울',
+    environment: '자동차·조선 산업과 동해 바다가 있는 산업 도시',
+    description:
+      '자동차와 조선 등 대형 산업이 발달한 동해안 산업 도시. 고래 문화와 바다 풍경도 함께 있어요.',
+    tags: ['산업 도시', '동해', '자동차·조선', '고래 문화'],
+    lat: 35.54,
+    lng: 129.31,
+    costIndex: 1.04,
+    jobOpportunity: 78,
+    housePrice: 380_000_000,
+    rentMonthly: 500_000,
+    industries: ['자동차', '조선', '정유', '화학'],
+  },
+  {
+    id: 'sejong',
+    name: '세종특별자치시',
+    shortName: '세종',
+    type: 'city',
+    typeLabel: REGION_TYPE_LABEL.city,
+    mark: '세',
+    environment: '계획도시답게 공원과 행정 기관이 정돈된 도시',
+    description:
+      '행정 중심 복합도시로 계획된 신도시. 공원과 넓은 도로, 정돈된 주거 환경이 특징이에요.',
+    tags: ['계획도시', '행정 중심', '공원', '신도시'],
+    lat: 36.49,
+    lng: 127.28,
+    costIndex: 1.02,
+    jobOpportunity: 66,
+    housePrice: 360_000_000,
+    rentMonthly: 500_000,
+    industries: ['행정', '교육', '연구'],
+  },
+  {
+    id: 'gyeonggi',
+    name: '경기도',
+    shortName: '경기',
+    type: 'province',
+    typeLabel: REGION_TYPE_LABEL.province,
+    mark: '경',
+    environment: '서울을 둘러싼 도시와 농촌이 섞인 넓은 지역',
+    description:
+      '서울과 인천을 둘러싼 가장 인구가 많은 도. 신도시 아파트 단지부터 전통 시장과 농촌 마을까지 다양해요.',
+    tags: ['서울 인접', '신도시', '인구 최다', '다양한 생활권'],
+    lat: 37.41,
+    lng: 127.52,
+    costIndex: 1.15,
+    jobOpportunity: 86,
+    housePrice: 620_000_000,
+    rentMonthly: 720_000,
+    industries: ['제조업', 'IT', '물류', '서비스'],
+  },
+  {
+    id: 'gangwon',
+    name: '강원특별자치도',
+    shortName: '강원',
+    type: 'province',
+    typeLabel: REGION_TYPE_LABEL.province,
+    mark: '강',
+    environment: '산과 바다, 눈이 많은 자연 중심 지역',
+    description:
+      '태백산맥과 동해가 만나는 자연이 넓은 지역. 겨울 스키와 여름 해변, 청정한 산촌 생활이 특징이에요.',
+    tags: ['산·바다', '자연', '겨울 스포츠', '인구 적음'],
+    lat: 37.82,
+    lng: 128.16,
+    costIndex: 0.92,
+    jobOpportunity: 48,
+    housePrice: 220_000_000,
+    rentMonthly: 330_000,
+    industries: ['관광', '농림', '의료·바이오', '스포츠'],
+  },
+  {
+    id: 'chungbuk',
+    name: '충청북도',
+    shortName: '충북',
+    type: 'province',
+    typeLabel: REGION_TYPE_LABEL.province,
+    mark: '충',
+    environment: '산지와 호수, 내륙 교통로가 이어진 지역',
+    description:
+      '충북은 남한의 유일한 내륙 도로, 산과 호수, 첨단 산업 단지가 함께 있는 지역이에요.',
+    tags: ['내륙', '호수', '첨단 산업', '교통로'],
+    lat: 36.99,
+    lng: 127.93,
+    costIndex: 0.93,
+    jobOpportunity: 55,
+    housePrice: 240_000_000,
+    rentMonthly: 350_000,
+    industries: ['반도체', '바이오', '농업', '관광'],
+  },
+  {
+    id: 'chungnam',
+    name: '충청남도',
+    shortName: '충남',
+    type: 'province',
+    typeLabel: REGION_TYPE_LABEL.province,
+    mark: '충',
+    environment: '서해 갯벌과 농촌, 산업 단지가 있는 지역',
+    description:
+      '서해안을 따라 갯벌과 농촌 마을, 대형 산업 단지가 펼쳐진 지역. 역사 유적과 온천도 많아요.',
+    tags: ['서해안', '농촌', '산업 단지', '온천·유적'],
+    lat: 36.52,
+    lng: 126.8,
+    costIndex: 0.94,
+    jobOpportunity: 62,
+    housePrice: 250_000_000,
+    rentMonthly: 350_000,
+    industries: ['제조업', '농업', '에너지'],
+  },
+  {
+    id: 'jeonbuk',
+    name: '전북특별자치도',
+    shortName: '전북',
+    type: 'province',
+    typeLabel: REGION_TYPE_LABEL.province,
+    mark: '전',
+    environment: '평야와 한옥 마을, 서해 바다가 있는 지역',
+    description:
+      '너른 평야와 한옥 마을, 서해 바다가 어우러진 지역. 전통 문화와 음식이 풍부한 곳이에요.',
+    tags: ['평야', '한옥', '전통 문화', '서해'],
+    lat: 35.72,
+    lng: 127.15,
+    costIndex: 0.92,
+    jobOpportunity: 55,
+    housePrice: 230_000_000,
+    rentMonthly: 330_000,
+    industries: ['농업', '자동차·기계', '문화·관광'],
+  },
+  {
+    id: 'jeonnam',
+    name: '전라남도',
+    shortName: '전남',
+    type: 'province',
+    typeLabel: REGION_TYPE_LABEL.province,
+    mark: '전',
+    environment: '섬과 바다, 농어촌 마을이 많은 남서쪽 지역',
+    description:
+      '수많은 섬과 청정 바다, 농어촌 마을이 있는 남서쪽 지역. 다도해와 남도 음식으로 유명해요.',
+    tags: ['다도해', '농어촌', '남도 음식', '섬'],
+    lat: 34.87,
+    lng: 126.99,
+    costIndex: 0.9,
+    jobOpportunity: 52,
+    housePrice: 210_000_000,
+    rentMonthly: 300_000,
+    industries: ['농수산', '석유화학', '관광'],
+  },
+  {
+    id: 'gyeongbuk',
+    name: '경상북도',
+    shortName: '경북',
+    type: 'province',
+    typeLabel: REGION_TYPE_LABEL.province,
+    mark: '경',
+    environment: '산지와 동해안, 전통 유적이 많은 넓은 지역',
+    description:
+      '동해안과 산지, 전통 역사 유적이 넓게 분포한 지역. 전통 도시와 산업 도시가 함께 있어요.',
+    tags: ['동해안', '역사 유적', '산지', '전통'],
+    lat: 36.57,
+    lng: 128.73,
+    costIndex: 0.93,
+    jobOpportunity: 58,
+    housePrice: 240_000_000,
+    rentMonthly: 330_000,
+    industries: ['철강', '전자', '농업', '관광'],
+  },
+  {
+    id: 'gyeongnam',
+    name: '경상남도',
+    shortName: '경남',
+    type: 'province',
+    typeLabel: REGION_TYPE_LABEL.province,
+    mark: '경',
+    environment: '남해 바다와 산업 도시, 농촌이 섞인 지역',
+    description:
+      '남해 바다와 기계·조선 산업 도시, 농촌 마을이 함께 있는 지역. 부산·울산과 맞닿아 있답니다.',
+    tags: ['남해안', '산업', '농촌', '항만'],
+    lat: 35.24,
+    lng: 128.69,
+    costIndex: 0.98,
+    jobOpportunity: 70,
+    housePrice: 300_000_000,
+    rentMonthly: 420_000,
+    industries: ['조선·기계', '항공', '농업', '관광'],
+  },
+  {
+    id: 'jeju',
+    name: '제주특별자치도',
+    shortName: '제주',
+    type: 'island',
+    typeLabel: REGION_TYPE_LABEL.island,
+    mark: '제',
+    environment: '화산섬과 바다, 감귤밭이 있는 섬 지역',
+    description:
+      '한라산과 오름, 바다가 둘러싼 섬 지역. 돌하르방과 감귤, 해변 풍경이 특징인 관광 명소예요.',
+    tags: ['섬', '화산섬', '관광', '자연'],
+    lat: 33.49,
+    lng: 126.53,
+    costIndex: 1.02,
+    jobOpportunity: 52,
+    housePrice: 360_000_000,
+    rentMonthly: 480_000,
+    industries: ['관광', '감귤·농업', '수산'],
+  },
+];
+
+export const REGION_IDS: RegionId[] = REGIONS.map((region) => region.id);
+
+export function getRegion(id: RegionId): RegionDefinition {
+  const region = REGIONS.find((item) => item.id === id);
+  if (!region) {
+    throw new Error(`Unknown region: ${id}`);
+  }
+  return region;
+}
+
+/** 두 지역 사이 대략 거리(km) — 하버사인 */
+export function distanceKm(a: RegionId, b: RegionId): number {
+  if (a === b) return 0;
+  const ra = getRegion(a);
+  const rb = getRegion(b);
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(rb.lat - ra.lat);
+  const dLng = toRad(rb.lng - ra.lng);
+  const lat1 = toRad(ra.lat);
+  const lat2 = toRad(rb.lat);
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return Math.round(6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)));
+}

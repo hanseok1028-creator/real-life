@@ -1,0 +1,184 @@
+/* REAL LIFE — 디자인 토큰 (라이트/다크, 글자 크기 배율) */
+
+/* 자체 포함 한글 폰트: Noto Sans CJK KR (SIL OFL 1.1) — 라틴/한글 모두 일관된 산세리프로 표시 */
+@font-face {
+  font-family: 'RealLife Sans';
+  src: url('../assets/fonts/RealLifeSans.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --font-family:
+    'RealLife Sans', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 글자 크기 배율: html[data-font-size='large']에서 1.12로 바뀐다 */
+  --font-scale: 1;
+
+  /* 레이아웃 */
+  --app-max-width: 430px;
+  --nav-height: 4.25rem; /* 68px */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --radius-sm: 0.625rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.375rem;
+  --radius-pill: 999px;
+
+  /* 라이트 팔레트 */
+  --bg-backdrop: #e6ebf6;
+  --bg-app: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f1f5fc;
+  --surface-3: #e9effa;
+  --border: #e1e8f4;
+  --border-strong: #cbd6e8;
+  --text: #172033;
+  --text-2: #485671;
+  --muted: #7a879e;
+  --accent: #4c7dff;
+  --accent-strong: #3462e0;
+  --accent-soft: #e8efff;
+  --accent-contrast: #ffffff;
+  --coral: #ff8561;
+  --coral-soft: #ffefe8;
+  --mint: #1cb391;
+  --mint-soft: #e2f7f1;
+  --warning: #d18700;
+  --warning-soft: #fff3d9;
+  --danger: #dc464b;
+  --danger-soft: #ffeaea;
+
+  /* 그림자 */
+  --shadow-sm: 0 1px 2px rgba(23, 32, 51, 0.04), 0 4px 12px rgba(23, 32, 51, 0.05);
+  --shadow-md: 0 10px 26px rgba(23, 32, 51, 0.1);
+  --shadow-nav: 0 -6px 20px rgba(23, 32, 51, 0.07);
+  --nav-bg: rgba(255, 255, 255, 0.94);
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.65);
+
+  /* 능력치 색상 */
+  --tone-rose: #ef5f77;
+  --tone-rose-soft: #ffe6eb;
+  --tone-orange: #f28a3a;
+  --tone-orange-soft: #ffeedf;
+  --tone-indigo: #5b70ee;
+  --tone-indigo-soft: #e8ebff;
+  --tone-sky: #2c9fe4;
+  --tone-sky-soft: #e1f2fd;
+  --tone-pink: #e65ca6;
+  --tone-pink-soft: #fde6f3;
+  --tone-amber: #dfa011;
+  --tone-amber-soft: #fdf3d8;
+  --tone-mint: #1cb391;
+  --tone-mint-soft: #dff7f0;
+  --tone-violet: #8760ee;
+  --tone-violet-soft: #efe9ff;
+
+  /* 지역 유형 색상 */
+  --region-metropolis: #4c7dff;
+  --region-metropolis-soft: #e6edff;
+  --region-city: #1798ad;
+  --region-city-soft: #dff5f8;
+  --region-province: #2f9e63;
+  --region-province-soft: #e1f5e9;
+  --region-island: #dd8326;
+  --region-island-soft: #fdefdd;
+
+  /* 아바타 뒤 풍경 (SVG) */
+  --scene-top: #c9e0ff;
+  --scene-bottom: #ffe5d6;
+  --scene-sun: #fff0b8;
+  --scene-far: #a7c0f1;
+  --scene-near: #7e9de5;
+  --scene-window: #ffffff;
+  --scene-accent: #f49c72;
+  --scene-tree: #78c095;
+  --scene-sea: #8ab7ef;
+  --scene-sea-deep: #6d9ee0;
+  --scene-mist: rgba(255, 255, 255, 0.22);
+  --scene-cloud: rgba(255, 255, 255, 0.78);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-backdrop: #05080f;
+  --bg-app: #0d1320;
+  --surface: #161f31;
+  --surface-2: #1c283e;
+  --surface-3: #233150;
+  --border: #26334b;
+  --border-strong: #344563;
+  --text: #f1f5fc;
+  --text-2: #bac6dc;
+  --muted: #8392ab;
+  --accent: #6d96ff;
+  --accent-strong: #8fadff;
+  --accent-soft: #1c2d55;
+  --accent-contrast: #0b1120;
+  --coral: #ff9c7c;
+  --coral-soft: #38231d;
+  --mint: #3ad4b2;
+  --mint-soft: #12332e;
+  --warning: #f0b243;
+  --warning-soft: #3a2f17;
+  --danger: #ff7c80;
+  --danger-soft: #3d1f22;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.42);
+  --shadow-nav: 0 -6px 22px rgba(0, 0, 0, 0.4);
+  --nav-bg: rgba(16, 23, 37, 0.94);
+  --glass-bg: rgba(14, 21, 35, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.1);
+
+  --tone-rose: #ff7d92;
+  --tone-rose-soft: #3c2029;
+  --tone-orange: #ffa25a;
+  --tone-orange-soft: #3b2818;
+  --tone-indigo: #8b9bff;
+  --tone-indigo-soft: #222b56;
+  --tone-sky: #59b9f5;
+  --tone-sky-soft: #152f45;
+  --tone-pink: #ff7fc0;
+  --tone-pink-soft: #3c1f33;
+  --tone-amber: #f5bd3f;
+  --tone-amber-soft: #3a2f14;
+  --tone-mint: #3ad4b2;
+  --tone-mint-soft: #12332e;
+  --tone-violet: #a98bff;
+  --tone-violet-soft: #2a2254;
+
+  --region-metropolis: #7ea0ff;
+  --region-metropolis-soft: #1e2c55;
+  --region-city: #45c1d4;
+  --region-city-soft: #14343b;
+  --region-province: #56cb8b;
+  --region-province-soft: #153627;
+  --region-island: #f0a558;
+  --region-island-soft: #3a2a17;
+
+  --scene-top: #15264b;
+  --scene-bottom: #3b2b58;
+  --scene-sun: #ffd98a;
+  --scene-far: #2a3e69;
+  --scene-near: #1d2d52;
+  --scene-window: #ffe7a8;
+  --scene-accent: #e68f6c;
+  --scene-tree: #2b735e;
+  --scene-sea: #1f3f74;
+  --scene-sea-deep: #17325f;
+  --scene-mist: rgba(13, 19, 32, 0.3);
+  --scene-cloud: rgba(255, 255, 255, 0.1);
+}
+
+html[data-font-size='large'] {
+  --font-scale: 1.1;
+}

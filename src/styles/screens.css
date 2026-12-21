@@ -1,0 +1,665 @@
+/* REAL LIFE — 상태 / 관계 / 지도 / 설정 화면 */
+
+/* ========== 상태 화면 ========== */
+
+.life-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.life-stages__item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: 0.8rem;
+  border: 1px solid transparent;
+}
+
+.life-stages__item:not(.is-current) {
+  opacity: 0.66;
+}
+
+.life-stages__item.is-current {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.life-stages__index {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.life-stages__item.is-current .life-stages__index {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.life-stages__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.life-stages__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.life-stages__line strong {
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.life-stages__item.is-current .life-stages__line strong {
+  color: var(--accent-strong);
+}
+
+.life-stages__age {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.life-stages__desc {
+  margin-top: 0.06rem;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.life-stages__now {
+  flex-shrink: 0;
+  padding: 0.12rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent-strong);
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.abilities {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.ability__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.28rem;
+}
+
+.ability__name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-width: 0;
+}
+
+.ability__dot {
+  flex-shrink: 0;
+  width: 0.58rem;
+  height: 0.58rem;
+  border-radius: 50%;
+}
+
+.ability__dot--rose { background: var(--tone-rose); }
+.ability__dot--orange { background: var(--tone-orange); }
+.ability__dot--indigo { background: var(--tone-indigo); }
+.ability__dot--sky { background: var(--tone-sky); }
+.ability__dot--pink { background: var(--tone-pink); }
+.ability__dot--amber { background: var(--tone-amber); }
+.ability__dot--mint { background: var(--tone-mint); }
+.ability__dot--violet { background: var(--tone-violet); }
+
+.ability__name {
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.ability__value {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ability__value strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.ability__track {
+  height: 0.52rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.ability__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ability__fill--rose { background: var(--tone-rose); }
+.ability__fill--orange { background: var(--tone-orange); }
+.ability__fill--indigo { background: var(--tone-indigo); }
+.ability__fill--sky { background: var(--tone-sky); }
+.ability__fill--pink { background: var(--tone-pink); }
+.ability__fill--amber { background: var(--tone-amber); }
+.ability__fill--mint { background: var(--tone-mint); }
+.ability__fill--violet { background: var(--tone-violet); }
+
+.ability__desc {
+  margin-top: 0.22rem;
+  font-size: 0.65rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.wealth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.wealth-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+  padding: 0.65rem 0.7rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.wealth-item__label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.wealth-item__value {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wealth-item--household .wealth-item__value {
+  font-size: 0.98rem;
+}
+
+.wealth-item__sub {
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+/* ========== 관계 화면 ========== */
+
+.relation-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.relation-summary__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.16rem;
+  min-width: 0;
+  padding: 0.6rem 0.25rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.relation-summary__label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.relation-summary__value {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.relation-summary__value--sm {
+  font-size: 0.82rem;
+  padding-top: 0.12rem;
+}
+
+.relation-summary__stage {
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.58rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.relation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.relation-item {
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.relation-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.relation-item__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.relation-item__title strong {
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.relation-item__count {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+  white-space: nowrap;
+}
+
+.relation-item__desc {
+  margin-top: 0.22rem;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+/* ========== 지도 화면 ========== */
+
+.region-mark {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.45rem;
+  height: 2.45rem;
+  border-radius: 0.82rem;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.region-mark--metropolis {
+  background: var(--region-metropolis-soft);
+  color: var(--region-metropolis);
+}
+
+.region-mark--city {
+  background: var(--region-city-soft);
+  color: var(--region-city);
+}
+
+.region-mark--province {
+  background: var(--region-province-soft);
+  color: var(--region-province);
+}
+
+.region-mark--island {
+  background: var(--region-island-soft);
+  color: var(--region-island);
+}
+
+.region-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.6rem;
+}
+
+.region-panel__titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.region-panel__titles h2 {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.region-panel__titles p {
+  margin-top: 0.1rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.region-panel__desc {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.region-panel__env {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  padding: 0.5rem 0.62rem;
+  border-radius: 0.75rem;
+  background: var(--surface-2);
+}
+
+.region-panel__env-label {
+  flex-shrink: 0;
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+  white-space: nowrap;
+}
+
+.region-panel__env-text {
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.55rem;
+}
+
+.tag-list__item {
+  padding: 0.18rem 0.52rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 0.62rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.42rem;
+}
+
+.region-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  min-height: 4.35rem;
+  padding: 0.45rem 0.15rem 0.38rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.12s ease;
+}
+
+.region-card:active {
+  transform: scale(0.95);
+}
+
+.region-card.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.region-card .region-mark {
+  width: 1.95rem;
+  height: 1.95rem;
+  border-radius: 0.62rem;
+  font-size: 0.78rem;
+}
+
+.region-card__name {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.region-card.is-selected .region-card__name {
+  color: var(--accent-strong);
+}
+
+.region-card__birth {
+  position: absolute;
+  top: -0.36rem;
+  right: -0.2rem;
+  padding: 0.06rem 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--coral);
+  color: #ffffff;
+  font-size: 0.52rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ========== 설정 화면 ========== */
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.38rem;
+  padding: 0.28rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.segmented__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  border-radius: 0.78rem;
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-weight: 800;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s ease;
+}
+
+.segmented__button:active {
+  transform: scale(0.96);
+}
+
+.segmented__button.is-selected {
+  background: var(--surface);
+  color: var(--accent-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.segmented__check {
+  color: var(--accent);
+}
+
+.storage-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.storage-list__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.48rem 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.storage-list__row:last-child {
+  border-bottom: none;
+}
+
+.storage-list__row dt {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.storage-list__row dd {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+  word-break: break-all;
+}
+
+.storage-list__mono {
+  font-family: var(--font-mono);
+  font-size: 0.64rem !important;
+}
+
+.storage-error {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 0.7rem;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.structure-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.structure-list__item {
+  padding: 0.58rem 0.68rem;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.structure-list__item strong {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.structure-list__item p {
+  margin-top: 0.2rem;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+/* ---------- PWA 홈 화면 설치 카드 ---------- */
+
+.pwa-install-card {
+  background:
+    radial-gradient(circle at 100% 0%, var(--accent-soft) 0%, transparent 60%),
+    var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+}
+
+.pwa-install-card__button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.pwa-install-card__button:active {
+  background: var(--accent-strong);
+}
+
+.pwa-install-card__status {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.pwa-install-card__status--done {
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+
+.pwa-install-card__hint {
+  margin-top: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.5;
+  word-break: keep-all;
+}

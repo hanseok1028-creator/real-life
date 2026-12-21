@@ -1,0 +1,770 @@
+/* REAL LIFE — 놀자·데이트 약속 연락, 장소 만남 투샷 씬, 대화·활동 */
+
+@keyframes hangout-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes hangout-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* ---------- 만남 전체 화면 오버레이 ---------- */
+
+.hangout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  display: flex;
+  justify-content: center;
+  background: var(--bg-backdrop);
+  animation: fade-in 0.18s ease both;
+}
+
+.hangout-shell {
+  width: 100%;
+  max-width: var(--app-max-width);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-app);
+  overflow: hidden;
+}
+
+@media (min-width: 480px) {
+  .hangout-shell {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+}
+
+/* ---------- 상단: 장소 웹툰 배경 + 플레이어·NPC 투샷 ---------- */
+
+.hangout-scene {
+  position: relative;
+  flex: 0 0 41%;
+  min-height: 15rem;
+  overflow: hidden;
+  border-bottom-left-radius: 1.5rem;
+  border-bottom-right-radius: 1.5rem;
+  box-shadow: var(--shadow-md);
+  background: var(--surface-2);
+}
+
+.hangout-scene__top {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.7rem;
+  right: 0.7rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.hangout-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.24rem 0.52rem;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text);
+  font-size: 0.6rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.hangout-chip--place {
+  font-size: 0.72rem;
+  color: var(--accent-strong);
+}
+
+.hangout-duo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2.35rem;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.05rem;
+  padding: 0 0.55rem;
+  pointer-events: none;
+}
+
+.hangout-duo__person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  width: 44%;
+  animation: hangout-bob 4.2s ease-in-out infinite;
+}
+
+.hangout-duo__person--npc {
+  animation-delay: -1.6s;
+}
+
+.hangout-duo__avatar.avatar-webtoon {
+  width: 9.6rem;
+  height: 9.6rem;
+  max-width: 100%;
+  filter: drop-shadow(0 8px 14px rgba(16, 26, 50, 0.3));
+}
+
+.hangout-duo__avatar .avatar-webtoon__halo {
+  opacity: 0.8;
+}
+
+.hangout-duo__npc.npc-avatar {
+  --npc-size: 6.7rem;
+  width: 6.7rem;
+  height: 6.7rem;
+  /* 플레이어 아바타(9.6rem)와 원 중심 높이를 맞춘다 — (9.6rem - 6.7rem) / 2 */
+  margin-bottom: calc((9.6rem - 6.7rem) / 2);
+  border: 3px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10px 22px rgba(16, 26, 50, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+[data-theme='dark'] .hangout-duo__npc.npc-avatar {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.hangout-duo__heart {
+  /* 플레이어 아바타(9.6rem)의 세로 중심에 맞춘다 — 원 중심은 컬럼 상단에서 9.6rem / 2 */
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.6rem;
+  margin-top: calc((9.6rem - 1.6rem) / 2);
+  font-size: 1.3rem;
+  line-height: 1;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+  animation: hangout-pulse 1.9s ease-in-out infinite;
+}
+
+.hangout-duo__heart--love {
+  font-size: 1.6rem;
+}
+
+.hangout-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  white-space: nowrap;
+}
+
+.hangout-name em {
+  font-style: normal;
+  font-size: 0.56rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+
+.hangout-scene__stats {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 0.55rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hangout-scene__stats::-webkit-scrollbar {
+  display: none;
+}
+
+.hangout-scene__stats span,
+.hangout-scene__stats em {
+  flex: 0 0 auto;
+  padding: 0.16rem 0.44rem;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.hangout-scene__stats em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--accent-strong);
+}
+
+/* ---------- 하단: 말풍선 대화 + 주제·활동·직접 입력 ---------- */
+
+.hangout-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.5rem 0.8rem 0.7rem;
+}
+
+.hangout-bubbles {
+  flex: 1 1 auto;
+  min-height: 4.5rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  scrollbar-width: none;
+}
+
+.hangout-bubbles::-webkit-scrollbar {
+  display: none;
+}
+
+.hangout-sys {
+  align-self: center;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.hangout-sys--activity {
+  background: var(--mint-soft);
+  color: #0f7e66;
+}
+
+[data-theme='dark'] .hangout-sys--activity {
+  color: var(--mint);
+}
+
+.hangout-bubble-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.06rem;
+  max-width: 86%;
+}
+
+.hangout-bubble-row.is-mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.hangout-bubble-row__who {
+  padding: 0 0.2rem;
+  font-size: 0.54rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.hangout-bubble {
+  padding: 0.38rem 0.56rem;
+  border-radius: 0.95rem 0.95rem 0.95rem 0.25rem;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.hangout-bubble--mine {
+  border-radius: 0.95rem 0.95rem 0.25rem 0.95rem;
+  background: linear-gradient(135deg, #4b7bf5 0%, #6a5cf0 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.hangout-bubble--activity {
+  border-color: var(--mint);
+}
+
+.hangout-bubble--farewell {
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.hangout-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+}
+
+.hangout-controls__block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hangout-label {
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.hangout-chips {
+  display: flex;
+  gap: 0.28rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.05rem;
+}
+
+.hangout-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.hangout-chip-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 0.64rem;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease;
+}
+
+.hangout-chip-btn:active {
+  transform: scale(0.96);
+}
+
+.hangout-chip-btn:disabled {
+  opacity: 0.45;
+}
+
+.hangout-chip-btn--activity {
+  background: var(--mint-soft);
+  border-color: transparent;
+  color: #0f7e66;
+}
+
+[data-theme='dark'] .hangout-chip-btn--activity {
+  color: var(--mint);
+}
+
+.hangout-chip-btn em {
+  font-style: normal;
+  font-size: 0.54rem;
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+.hangout-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.hangout-input-row .text-input {
+  min-height: 2.3rem;
+  padding: 0.38rem 0.62rem;
+  font-size: 0.74rem;
+}
+
+.hangout-send {
+  flex: 0 0 auto;
+  min-height: 2.3rem;
+  padding: 0.4rem 0.72rem;
+  font-size: 0.72rem;
+}
+
+.hangout-bye {
+  width: 100%;
+  min-height: 2.3rem;
+  border-radius: var(--radius-md);
+  background: var(--coral-soft);
+  border: 1px solid transparent;
+  color: #b24a27;
+  font-size: 0.76rem;
+  font-weight: 800;
+  transition: transform 0.12s ease;
+}
+
+[data-theme='dark'] .hangout-bye {
+  color: var(--coral);
+}
+
+.hangout-bye:active {
+  transform: scale(0.98);
+}
+
+.hangout-done {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.hangout-done__note {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.hangout-done .primary-button--full {
+  margin-top: 0.15rem;
+}
+
+/* ---------- 놀자·데이트 신청 모달 ---------- */
+
+.invite-modal {
+  width: 100%;
+  max-width: 23rem;
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem 0.85rem 0.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.invite-modal__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.invite-modal__titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.invite-modal__titles h2 {
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.invite-modal__titles p {
+  margin-top: 0.12rem;
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.invite-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-right: 0.1rem;
+  scrollbar-width: none;
+}
+
+.invite-modal__body::-webkit-scrollbar {
+  display: none;
+}
+
+.invite-section__title {
+  margin-bottom: 0.28rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.invite-days,
+.invite-quick-hours {
+  margin-bottom: 0.32rem;
+}
+
+.invite-hours {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.26rem;
+}
+
+.invite-hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.04rem;
+  min-height: 2.05rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.invite-hour em {
+  font-style: normal;
+  font-size: 0.5rem;
+  font-weight: 800;
+  color: var(--warning);
+}
+
+.invite-hour.is-active {
+  background: var(--accent);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.invite-hour.is-active em {
+  color: #ffe7b8;
+}
+
+.invite-hour.is-busy:not(.is-active) {
+  border-style: dashed;
+}
+
+.invite-hour:disabled {
+  opacity: 0.35;
+}
+
+.invite-places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem;
+}
+
+.invite-place {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.invite-place.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.invite-place__icon {
+  flex: 0 0 auto;
+  font-size: 1.05rem;
+}
+
+.invite-place__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.04rem;
+  min-width: 0;
+}
+
+.invite-place__body strong {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.invite-place__body em {
+  font-style: normal;
+  font-size: 0.54rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.25;
+  word-break: keep-all;
+}
+
+.invite-preview {
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.invite-note {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.invite-note--warn {
+  font-weight: 800;
+  color: var(--warning);
+}
+
+.invite-modal .confirm-modal__actions {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.button-grid-2 .secondary-button--prominent {
+  background: linear-gradient(135deg, #4b7bf5 0%, #6a5cf0 100%);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(76, 125, 255, 0.25);
+}
+
+/* ---------- 채팅: 약속 잡기 버튼 · 오늘의 약속 연락 바 ---------- */
+
+.chat-head__invite {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.62rem;
+}
+
+.chat-promise-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+
+.chat-promise-bar__info {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+
+.chat-promise-bar__actions {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 0.05rem;
+}
+
+.chat-promise-bar__actions::-webkit-scrollbar {
+  display: none;
+}
+
+.chat-promise-bar__actions .mini-button {
+  flex: 0 0 auto;
+}
+
+/* ---------- 관계 목록: 다가오는 약속 카드 ---------- */
+
+.promise-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+.promise-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.48rem 0.56rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.promise-row.is-today {
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.promise-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+
+.promise-row__main strong {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.promise-row__main span {
+  font-size: 0.58rem;
+  font-weight: 600;
+  color: var(--text-2);
+  line-height: 1.35;
+}
+
+.promise-row__actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.22rem;
+  max-width: 52%;
+}
+
+.promise-row__dday {
+  flex: 0 0 auto;
+  background: var(--surface);
+}
+
+/* ---------- 홈: 약속 당일 빠른 연락 버튼 ---------- */
+
+.home-promise-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.28rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.home-promise-actions::-webkit-scrollbar {
+  display: none;
+}
+
+.home-promise-actions .mini-button {
+  flex: 0 0 auto;
+}
