@@ -19,6 +19,7 @@ import { getActions } from '../services/actions';
 import { npcKindLabel, relationTone } from '../services/relations';
 import { householdWealth } from '../services/character';
 import { useGameState } from '../state/useGameState';
+import { useBackLayer } from '../state/BackNavigation';
 import type { Npc, RegionId, TimelineCategory, World } from '../types/game';
 import { formatKoreanMoney, formatTime } from '../utils/format';
 
@@ -46,6 +47,8 @@ export function StatusScreen() {
   const { state } = useGameState();
   const world = state.world;
   const [tab, setTab] = useState<StatusTab>('abilities');
+  // 뒤로가기: 다른 상태 소분류 탭에 있으면 능력치 탭으로 돌아간다
+  useBackLayer(tab !== 'abilities', () => setTab('abilities'));
   if (!world) return null;
   const player = world.player;
   const age = getAge(player.birthDate, world.time);
@@ -527,6 +530,7 @@ function SchoolCareerTab({ world }: { world: World }) {
   const entranceAction = actionsList.find((action) => action.id === 'entrance_exam');
   const subjects = jobsForRegion(world);
   const [showAllJobs, setShowAllJobs] = useState(false);
+  useBackLayer(showAllJobs, () => setShowAllJobs(false));
   const jobList = showAllJobs ? JOBS : subjects;
   const partTimeActions = actionsList.filter((action) => action.id.startsWith('parttime_'));
 
@@ -811,6 +815,7 @@ function EconomyTab({ world }: { world: World }) {
   const { actions } = useGameState();
   const player = world.player;
   const [dialog, setDialog] = useState<BankDialog>(null);
+  useBackLayer(dialog !== null, () => setDialog(null));
   const age = getAge(player.birthDate, world.time);
   const cost = monthlyLivingCost(world);
   const debt = player.loans.reduce((sum, loan) => sum + loan.balance, 0);

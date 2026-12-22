@@ -464,6 +464,16 @@ export interface ChatMessage {
   kind: 'text' | 'call' | 'system' | 'promise';
   promiseId?: string;
   mood?: 'happy' | 'sad' | 'angry' | 'neutral';
+  /** 플레이어가 실제로 치려 했던 원문 (아직 말이 서툰 나이에 응애·옹알이로 바뀌었을 때 보조 표시) */
+  originalText?: string;
+}
+
+/** 문자로 직접 약속을 잡는 도중 아직 못 채운 날짜·시간·장소 조각 (대화방에 기억해 둔다) */
+export interface PromiseDraft {
+  date?: GameDate;
+  hour?: number;
+  minute?: number;
+  placeId?: PlaceType;
 }
 
 export interface ConversationThread {
@@ -474,6 +484,8 @@ export interface ConversationThread {
   messages: ChatMessage[];
   unread: number;
   lastActivityDay: number;
+  /** 자연어 문자 약속 잡기 진행 중 임시 정보 */
+  promiseDraft?: PromiseDraft;
 }
 
 /** 약속 장소에서 나눈 만남 대화·활동 한 줄 */

@@ -73,6 +73,16 @@ export interface ToastState {
   tone: 'ok' | 'warn';
 }
 
+/** 자동 시간 진행 배속 — 0이면 일시정지, 1·3·10이면 1초마다 각각 5·15·50분씩 흐른다 */
+export type TimeSpeed = 0 | 1 | 3 | 10;
+export const AUTO_TICK_MS = 1000;
+export function autoTickMinutes(speed: TimeSpeed): number {
+  if (speed === 1) return 5;
+  if (speed === 3) return 15;
+  if (speed === 10) return 50;
+  return 0;
+}
+
 export interface ConfirmRequest {
   title: string;
   message: string;
@@ -94,6 +104,8 @@ export interface GameState {
   toast: ToastState | null;
   /** 현재 장소에서 진행 중인 만남(약속 id) — 전체 화면 만남 오버레이 표시용 */
   hangoutPromiseId: string | null;
+  /** 자동 시간 진행 배속 (0=정지) */
+  autoSpeed: TimeSpeed;
 }
 
 type Action =
@@ -109,12 +121,14 @@ type Action =
   | { type: 'SET_SHOW_NEW_LIFE'; show: boolean }
   | { type: 'SET_SETTINGS'; settings: Settings }
   | { type: 'SELECT_TAB'; tab: NavTab }
+  | { type: 'SET_TAB'; tab: NavTab | null }
   | { type: 'GO_HOME' }
   | { type: 'SET_STORAGE_INFO'; info: StorageInspection }
   | { type: 'SET_SLOT_METAS'; metas: Record<SaveSlotId, SaveSlotMeta | null> }
   | { type: 'SET_LAST_SAVED'; at: string }
   | { type: 'SET_TOAST'; toast: ToastState | null }
-  | { type: 'SET_HANGOUT'; promiseId: string | null };
+  | { type: 'SET_HANGOUT'; promiseId: string | null }
+  | { type: 'SET_AUTO_SPEED'; speed: TimeSpeed };
 
 const EMPTY_METAS: Record<SaveSlotId, SaveSlotMeta | null> = { auto: null, '1': null, '2': null, '3': null };
 
@@ -130,6 +144,7 @@ function initialState(): GameState {
     slotMetas: EMPTY_METAS,
     toast: null,
     hangoutPromiseId: null,
+    autoSpeed: 1,
   };
 }
 
@@ -153,6 +168,8 @@ function reducer(state: GameState, action: Action): GameState {
       return { ...state, settings: action.settings };
     case 'SELECT_TAB':
       return { ...state, activeTab: state.activeTab === action.tab ? null : action.tab };
+    case 'SET_TAB':
+      return { ...state, activeTab: action.tab };
     case 'GO_HOME':
       return { ...state, activeTab: null };
     case 'SET_STORAGE_INFO':
@@ -165,6 +182,8 @@ function reducer(state: GameState, action: Action): GameState {
       return { ...state, toast: action.toast };
     case 'SET_HANGOUT':
       return { ...state, hangoutPromiseId: action.promiseId };
+    case 'SET_AUTO_SPEED':
+      return { ...state, autoSpeed: action.speed };
     default:
       return state;
   }
@@ -188,6 +207,12 @@ export interface StartNewLifeOptions {
 export interface GameStateActions {
   selectTab(tab: NavTab): void;
   goHome(): void;
+  /** 현재 탭에서 뒤로가기: 이전 탭(없으면 홈)으로 */
+  backFromTab(): void;
+  /** 자동 시간 진행 배속 변경 (0=정지) */
+  setAutoSpeed(speed: TimeSpeed): void;
+  /** 시간을 N시간 건너뛴다 (사건이 생기면 멈춤) */
+  skipHours(hours: number): void;
   setTheme(theme: ThemeMode): Promise<void>;
   setFontSize(fontSize: FontSizeMode): Promise<void>;
   refreshStorageInfo(): Promise<void>;
@@ -261,6 +286,10 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
   const toastTimer = useRef<number | null>(null);
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);
   const confirmResolver = useRef<((ok: boolean) => void) | null>(null);
+  /** 탭 방문 기록 — 뒤로가기로 이전 탭(또는 홈)에 돌아가기 위해 */
+  const activeTabRef = useRef<NavTab | null>(null);
+  activeTabRef.current = state.activeTab;
+  const tabHistoryRef = useRef<(NavTab | null)[]>([]);
 
   // 테마·글자 크기 DOM 반영
   useEffect(() => {
@@ -383,8 +412,38 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
 
   const actions: GameStateActions = useMemo(() => {
     return {
-      selectTab: (tab) => dispatch({ type: 'SELECT_TAB', tab }),
-      goHome: () => dispatch({ type: 'GO_HOME' }),
+      selectTab: (tab) => {
+        const current = activeTabRef.current;
+        if (current !== tab) tabHistoryRef.current.push(current);
+        dispatch({ type: 'SELECT_TAB', tab });
+      },
+      goHome: () => {
+        tabHistoryRef.current = [];
+        dispatch({ type: 'GO_HOME' });
+      },
+      backFromTab: () => {
+        const current = activeTabRef.current;
+        const stack = tabHistoryRef.current;
+        let next: NavTab | null = null;
+        while (stack.length > 0) {
+          const candidate = stack.pop() ?? null;
+          if (candidate !== current) {
+            next = candidate;
+            break;
+          }
+        }
+        dispatch({ type: 'SET_TAB', tab: next });
+      },
+      setAutoSpeed: (speed) => dispatch({ type: 'SET_AUTO_SPEED', speed }),
+      skipHours: (hours) => {
+        mutate((draft) => {
+          if (draft.ending) return '인생이 마무리되었습니다.';
+          if (draft.pendingEvent) return '중요한 사건을 먼저 해결해 주세요.';
+          advanceTime(draft, hours * 60, { stopOnEvent: true });
+          if (draft.pendingEvent) return `${hours}시간 뒤, 중요한 사건이 생겨 시간이 멈췄습니다.`;
+          return `${hours}시간이 지났습니다. (${String(draft.time.hour).padStart(2, '0')}:${String(draft.time.minute).padStart(2, '0')})`;
+        });
+      },
       setTheme: async (theme) => {
         const next = { ...state.settings, theme };
         dispatch({ type: 'SET_SETTINGS', settings: next });
@@ -482,11 +541,14 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
         });
       },
       sendMessage: (threadId, text) => {
+        let hangoutToOpen: string | null = null;
         mutate((draft) => {
           const res = sendChatMessage(draft, threadId, text);
           if (res.ok) advanceTime(draft, 5);
+          if (res.startHangoutPromiseId) hangoutToOpen = res.startHangoutPromiseId;
           return res.message;
         });
+        if (hangoutToOpen) dispatch({ type: 'SET_HANGOUT', promiseId: hangoutToOpen });
       },
       ensureChat: async (npcId) => {
         const current = worldRef.current;
@@ -827,6 +889,39 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
       resolveConfirm,
     };
   }, [state.settings, mutate, applyWorld, autoSave, confirm, resolveConfirm, showToast, clearToast, refreshSlotMetas]);
+
+  // 자동 시간 진행 — 1·3·10배속. 사건 대기·만남·새 인생 화면·엔딩·일시정지에서는 멈춘다.
+  const autoPaused =
+    !state.ready ||
+    !state.world ||
+    Boolean(state.world.ending) ||
+    Boolean(state.world.pendingEvent) ||
+    state.showNewLife ||
+    Boolean(state.hangoutPromiseId) ||
+    state.autoSpeed === 0;
+  useEffect(() => {
+    if (autoPaused) return;
+    const minutes = autoTickMinutes(state.autoSpeed);
+    if (minutes <= 0) return;
+    const timer = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      const current = worldRef.current;
+      if (!current || current.ending || current.pendingEvent) return;
+      let reminderTriggered = false;
+      mutate((draft) => {
+        const beforeReminders = draft.promises.filter((promise) => promise.preContactSent).length;
+        advanceTime(draft, minutes);
+        const afterReminders = draft.promises.filter((promise) => promise.preContactSent).length;
+        if (afterReminders > beforeReminders) {
+          reminderTriggered = true;
+          return '📅 약속 시간이 다가와 시간이 잠시 멈췄어요! 약속을 확인해 보세요.';
+        }
+        return undefined;
+      });
+      if (reminderTriggered) dispatch({ type: 'SET_AUTO_SPEED', speed: 0 });
+    }, AUTO_TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [autoPaused, state.autoSpeed, mutate]);
 
   const value = useMemo<GameStateContextValue>(() => ({ state, actions, confirmRequest }), [state, actions, confirmRequest]);
 

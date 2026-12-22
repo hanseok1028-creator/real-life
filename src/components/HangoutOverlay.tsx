@@ -6,6 +6,7 @@ import { getHangoutActivities, getPromisePlace, type RelationGroup } from '../co
 import { formatManWon } from '../services/core';
 import { getHangoutTopics, npcKindLabel } from '../services/relations';
 import { useGameState } from '../state/useGameState';
+import { useBackLayer } from '../state/BackNavigation';
 
 const WEATHER_ICON: Record<string, string> = {
   sun: '☀️',
@@ -25,6 +26,9 @@ export function HangoutOverlay() {
   const [text, setText] = useState('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const linesLength = world?.promises.find((item) => item.id === promiseId)?.hangoutLines?.length ?? 0;
+
+  // 뒤로가기: 약속 장소 만남 씬을 닫고 홈으로
+  useBackLayer(Boolean(promiseId), () => actions.closeHangout());
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: 'end' });

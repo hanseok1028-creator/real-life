@@ -40,6 +40,8 @@ import {
 } from './core';
 import { payFromAssets } from './economy';
 import { addDays, addMinutes, compareDate, formatDateLabel, getAge, sameDate, toUtcMs, weekdayIndex } from './time';
+import { getPlayerSpeechProfile, pickChildSpeechReply, transformPlayerSpeech, type SpeechProfile } from './speechDevelopment';
+import { parsePromiseMessage } from './promiseNlp';
 
 /* ------------------------------------------------------------------ */
 /* 대화 스레드                                                         */
@@ -285,19 +287,293 @@ function npcReply(world: World, npc: Npc, analysis: MessageAnalysis, originalTex
   return pickReply(pool);
 }
 
+/** 문자로 직접 약속을 잡을 때 상대가 제안한 다른 시간을 문자로 수락/거절하는 말 */
+function promiseToneLine(group: RelationGroup, friend: string, lover: string, spouse: string): string {
+  if (group === 'lover') return lover;
+  if (group === 'spouse') return spouse;
+  return friend;
+}
+
+export interface ChatSendResult {
+  ok: boolean;
+  message: string;
+  /** 도착 연락으로 장소 만남 씬이 열려야 할 때의 약속 id */
+  startHangoutPromiseId?: string;
+}
+
+/**
+ * 문자로 직접 입력한 자연어로 약속을 잡는다.
+ * "내일 오후 3시에 공원에서 놀자"처럼 한 번에 말하거나,
+ * "놀자" → "내일" → "3시" → "공원"처럼 조금씩 이어 말해도 초안(thread.promiseDraft)을 기억해 확정한다.
+ * 실제 수락·다른 시간 제안·거절은 기존 sendHangoutInvite 규칙을 그대로 쓴다.
+ */
+function handlePromiseChat(world: World, thread: ConversationThread, npc: Npc, text: string): ChatSendResult | null {
+  const group = relationGroup(npc.kind);
+  if (!group) return null;
+  const today = world.time;
+  const parsed = parsePromiseMessage(text, today);
+  const todayPromises = getTodayPromises(world, npc.id).filter((promise) => promise.status === 'accepted');
+  const todayPromise = todayPromises.find((promise) => !promise.inProgress) ?? todayPromises[0];
+  const upcoming = getUpcomingPromises(world).filter((promise) => promise.npcId === npc.id);
+  const pendingFromNpc = [...world.promises].reverse().find((promise) => promise.npcId === npc.id && promise.status === 'pending');
+  const draft = thread.promiseDraft;
+
+  /* ---- 1) 약속 당일 연락: 출발·도착·늦음·취소 ---- */
+  if (parsed.contactAction) {
+    if (todayPromise) {
+      if (todayPromise.inProgress) return null;
+      const res = contactPromise(world, todayPromise.id, parsed.contactAction);
+      if (!res.ok) {
+        pushMessage(thread, world, 'player', text, 'text');
+        pushMessage(thread, world, npc.id, res.message, 'text', { mood: 'neutral' });
+        return { ok: true, message: '메시지를 보냈습니다.' };
+      }
+      if (res.startHangout) {
+        const hang = startHangout(world, todayPromise.id);
+        if (hang.ok) return { ok: true, message: res.message, startHangoutPromiseId: todayPromise.id };
+      }
+      return { ok: true, message: res.message };
+    }
+    const hasOtherIntent = parsed.invite || Boolean(parsed.date) || parsed.hour !== undefined || Boolean(parsed.placeId);
+    if (!hasOtherIntent && (parsed.contactAction === 'departed' || parsed.contactAction === 'arrived' || parsed.contactAction === 'late' || parsed.contactAction === 'canceled')) {
+      if (upcoming.length > 0) {
+        const next = upcoming[0];
+        pushMessage(thread, world, 'player', text, 'text');
+        const when = `${formatDateLabel(next.date, false)} ${formatHourLabel(next.hour, next.minute ?? 0)}`;
+        const line = promiseToneLine(
+          group,
+          `우리 약속은 ${when} ${next.place}인데? 아직 시간 안 됐어 ㅋㅋ`,
+          `우리 약속은 ${when} ${next.place}야 ♥ 아직 안 됐잖아~`,
+          `여보, 우리 약속은 ${when} ${next.place}예요. 아직 시간이 안 됐어요.`,
+        );
+        pushMessage(thread, world, npc.id, line, 'text', { mood: 'neutral' });
+        return { ok: true, message: '메시지를 보냈습니다.' };
+      }
+      if (parsed.contactAction !== 'canceled') {
+        pushMessage(thread, world, 'player', text, 'text');
+        const line = promiseToneLine(
+          group,
+          '어디 가는데? ㅋㅋ 우리 오늘 약속 없는데!',
+          '어디 가는데~? 우리 오늘 약속 없잖아 ♥',
+          '여보, 어디 가세요? 우리 오늘 약속은 없는데요.',
+        );
+        pushMessage(thread, world, npc.id, line, 'text', { mood: 'neutral' });
+        return { ok: true, message: '메시지를 보냈습니다.' };
+      }
+    }
+  }
+
+  /* ---- 2) 상대가 문자로 제안한 다른 시간에 대한 수락·거절 ---- */
+  const hasSlot = Boolean(parsed.date || parsed.hour !== undefined || parsed.placeId);
+  if (pendingFromNpc && !parsed.invite && !hasSlot) {
+    if (parsed.acceptPending) {
+      const res = respondToPromise(world, pendingFromNpc.id, true);
+      return { ok: true, message: res.message };
+    }
+    if (parsed.declinePending) {
+      const res = respondToPromise(world, pendingFromNpc.id, false);
+      return { ok: true, message: res.message };
+    }
+  }
+
+  /* ---- 3) 약속 신청 (되묻기로 모은 초안 이어 쓰기 포함) ---- */
+  const continuingDraft = Boolean(draft && (hasSlot || parsed.invite));
+  if (!parsed.invite && !continuingDraft) {
+    if (draft && /(관둬|됐어|취소|그만|다음에)/.test(text)) {
+      delete thread.promiseDraft;
+      pushMessage(thread, world, 'player', text, 'text');
+      const line = promiseToneLine(group, 'ㅇㅇ 알겠어! 다음에 보자 ㅋㅋ', '응 알겠어~ 다음에 꼭 보자 ♥', '알겠어요, 여보. 다음에 보자고요.');
+      pushMessage(thread, world, npc.id, line, 'text', { mood: 'neutral' });
+      return { ok: true, message: '메시지를 보냈습니다.' };
+    }
+    return null;
+  }
+
+  let date = parsed.date ?? draft?.date;
+  let hour = parsed.hour ?? draft?.hour;
+  const minute = parsed.hour !== undefined ? parsed.minute : draft?.minute ?? 0;
+  const placeId = parsed.placeId ?? draft?.placeId;
+
+  // 시간 범위 확인 (약속은 오전 10시 ~ 오후 8시)
+  if (hour !== undefined && (hour < 10 || hour > 20)) {
+    pushMessage(thread, world, 'player', text, 'text');
+    thread.promiseDraft = { date, placeId };
+    const line = promiseToneLine(
+      group,
+      '약속은 오전 10시부터 오후 8시 사이에만 잡을 수 있어! 몇 시로 할까?',
+      '약속은 오전 10시부터 오후 8시 사이에만 잡을 수 있어… 몇 시가 좋아? ♥',
+      '여보, 약속은 오전 10시부터 오후 8시 사이로 잡아요. 몇 시가 좋을까요?',
+    );
+    pushMessage(thread, world, npc.id, line, 'text', { mood: 'neutral' });
+    return { ok: true, message: '메시지를 보냈습니다.' };
+  }
+
+  // 날짜 없이 시간만 말하면: 오늘 중 아직 30분 이상 남았으면 오늘, 지났으면 내일로 알아듣는다
+  if (!date && hour !== undefined) {
+    const minutesAhead = minutesUntilTarget(world, today, hour, minute);
+    date = minutesAhead >= 30 ? { year: today.year, month: today.month, day: today.day } : addDays(today, 1);
+  }
+
+  // 아직 못 말한 정보가 있으면 자연스럽게 되묻고 초안에 기억한다
+  if (!date || hour === undefined || !placeId) {
+    pushMessage(thread, world, 'player', text, 'text');
+    thread.promiseDraft = { date, hour, minute, placeId };
+    const dateLabel = date ? formatDateLabel(date, false) : null;
+    const placeName = placeId ? getPromisePlace(placeId).name : null;
+    let line: string;
+    if (!date && hour === undefined) {
+      line = promiseToneLine(
+        group,
+        '좋아! ㅋㅋ 언제 볼까? 오늘/내일 중에 몇 시에 어디서 만날지 말해 줘!',
+        '좋아 ♥ 언제 볼까? 오늘/내일 중에 몇 시에 어디서 만날지 말해 줘!',
+        '그래, 여보. 언제 볼까? 오늘/내일 중에 몇 시에 어디서 만날지 말해요.',
+      );
+    } else if (!date) {
+      line = promiseToneLine(
+        group,
+        '며칠에 볼까? 오늘/내일 중에 말해 줘!',
+        '며칠에 볼까? 오늘/내일 중에 말해 줘 ♥',
+        '며칠에 볼까요? 오늘/내일 중에 정해요.',
+      );
+    } else if (hour === undefined) {
+      line = promiseToneLine(
+        group,
+        `${dateLabel}${placeName ? ` ${placeName}에서` : ''} 좋아! 몇 시에 만날까? 10시~20시 사이로 말해 줘!`,
+        `${dateLabel}${placeName ? ` ${placeName}에서` : ''} 좋아 ♥ 몇 시에 만날까? 10시~20시 사이로 말해 줘!`,
+        `그래, ${dateLabel}${placeName ? ` ${placeName}에서` : ''} 좋아요. 몇 시에 만날까요? 10시~20시 사이로 말해요.`,
+      );
+    } else if (placeId) {
+      line = `좋아! ${dateLabel} ${formatHourLabel(hour, minute)}는 좋은데 어디서 만날까? 공원, 카페, 도서관 어때?`;
+      if (group === 'lover') line = `좋아 ♥ ${dateLabel} ${formatHourLabel(hour, minute)}는 좋은데 어디서 만날까? 공원이나 카페 좋아~`;
+      else if (group === 'spouse') line = `${dateLabel} ${formatHourLabel(hour, minute)} 좋아요. 어디서 만날까요? 공원이나 카페는 어때요?`;
+    } else {
+      line = promiseToneLine(
+        group,
+        `좋아! ${dateLabel} ${formatHourLabel(hour, minute)}는 좋은데 어디서 만날까? 공원, 카페, 도서관 어때?`,
+        `좋아 ♥ ${dateLabel} ${formatHourLabel(hour, minute)}는 좋은데 어디서 만날까? 공원이나 카페 좋아~`,
+        `${dateLabel} ${formatHourLabel(hour, minute)} 좋아요. 어디서 만날까요? 공원이나 카페는 어때요?`,
+      );
+    }
+    pushMessage(thread, world, npc.id, line, 'text', { mood: 'neutral' });
+    thread.promiseDraft = { date, hour, minute, placeId };
+    return { ok: true, message: '메시지를 보냈습니다.' };
+  }
+
+  // 이미 지난 시간인지 확인
+  if (compareDate(date, today) < 0 || minutesUntilTarget(world, date, hour, minute) < 30) {
+    pushMessage(thread, world, 'player', text, 'text');
+    delete thread.promiseDraft;
+    const line = promiseToneLine(
+      group,
+      '그 시간은 이미 지났어 ㅠ 다른 시간으로 말해 줘!',
+      '그 시간은 이미 지났어 ㅠ 다른 시간으로 해 줄래? ♥',
+      '그 시간은 이미 지났어요. 다른 시간으로 정해요.',
+    );
+    pushMessage(thread, world, npc.id, line, 'text', { mood: 'neutral' });
+    return { ok: true, message: '메시지를 보냈습니다.' };
+  }
+
+  // 모든 정보 완성 → 기존 수락·다른 시간 제안·거절 규칙 그대로 실행
+  delete thread.promiseDraft;
+  const res = sendHangoutInvite(world, npc.id, { date, hour, minute, placeId, messageText: text });
+  if (!res.ok) {
+    pushMessage(thread, world, 'player', text, 'text');
+    const line = promiseToneLine(
+      group,
+      '음… 지금은 약속을 잡기 어려운 모양이야. 조금 있다가 다시 말해 줘!',
+      '음… 지금은 약속을 잡기 어려워 ♥ 조금 있다가 다시 말해 줘!',
+      '여보, 지금은 약속을 잡기 어려워요. 조금 있다가 다시 이야기해요.',
+    );
+    pushMessage(thread, world, npc.id, line, 'text', { mood: 'neutral' });
+    return { ok: true, message: res.message };
+  }
+  return { ok: true, message: res.message };
+}
+
+/** 아직 말이 트이지 않은 나이(0~4세): 나이에 맞는 말풍선·상대 반응으로 전달 */
+function sendGrowingSpeech(
+  world: World,
+  thread: ConversationThread,
+  text: string,
+  aliveParticipants: string[],
+  responder: Npc | undefined,
+  profile: SpeechProfile,
+): ChatSendResult {
+  const transform = transformPlayerSpeech(text, profile.age);
+  const spoken = transform.spoken;
+  pushMessage(thread, world, 'player', spoken, 'text', transform.changed ? { originalText: text } : undefined);
+
+  const isGroup = thread.type === 'group';
+  const analysis = analyzeMessage(text);
+  for (const npcId of aliveParticipants) {
+    if (profile.level === 3) {
+      adjustRelation(
+        world,
+        npcId,
+        { trust: analysis.trust, intimacy: Math.max(1, analysis.intimacy), conflict: Math.round(analysis.conflict * 0.5) },
+        !isGroup ? { text: `문자: "${text.slice(0, 30)}"`, weight: analysis.tone === 'negative' ? -1 : 1 } : undefined,
+      );
+    } else {
+      adjustRelation(
+        world,
+        npcId,
+        { intimacy: 1 },
+        !isGroup
+          ? {
+              text: profile.level === 0 ? '아기가 응애 하고 옹알이했다.' : `아기가 더듬으며 말했다: "${spoken}"`,
+              weight: 1,
+            }
+          : undefined,
+      );
+    }
+    const relation = ensureRelation(world, npcId);
+    if (relation) relation.lastInteractionDay = Math.floor(Date.now() / 86_400_000);
+  }
+
+  if (responder) {
+    const childReply = pickChildSpeechReply(profile, responder, world.player.needs, text);
+    const tone = profile.level === 3 ? responseTone(world, analysis, isGroup, aliveParticipants) : 'happy';
+    const replyText = childReply ?? npcReply(world, responder, analysis, text);
+    pushMessage(thread, world, responder.id, replyText, 'text', { mood: tone });
+    if (isGroup) {
+      for (const id of aliveParticipants) {
+        if (id === responder.id) continue;
+        adjustRelation(world, id, { intimacy: 1 });
+      }
+    }
+  }
+  return { ok: true, message: '메시지를 보냈습니다.' };
+}
+
 /** 플레이어가 메시지를 보낸다 (문자 5분 소요는 호출부에서 advanceTime으로 처리) */
-export function sendChatMessage(world: World, threadId: string, text: string): { ok: boolean; message: string } {
+export function sendChatMessage(world: World, threadId: string, text: string): ChatSendResult {
   const thread = world.threads.find((item) => item.id === threadId);
   if (!thread) return { ok: false, message: '대화방을 찾을 수 없습니다.' };
   const trimmed = text.trim();
   if (!trimmed) return { ok: false, message: '보낼 내용을 입력해 주세요.' };
-  const analysis = analyzeMessage(trimmed);
-  pushMessage(thread, world, 'player', trimmed, 'text');
 
   const aliveParticipants = thread.participantIds.filter((id) => world.npcs[id]?.alive);
   if (aliveParticipants.length === 0) return { ok: false, message: '대화 상대가 없습니다.' };
 
   const isGroup = thread.type === 'group';
+  const responderId = isGroup ? aliveParticipants[Math.floor(Math.random() * aliveParticipants.length)] : aliveParticipants[0];
+  const responder = world.npcs[responderId];
+  const speechProfile = getPlayerSpeechProfile(world.player, world.time);
+
+  // 나이에 맞는 말하기 발달: 0~4세는 응애·옹알이·유아어로 전달되고 상대 반응도 그에 맞춘다
+  if (speechProfile.level < 4) {
+    return sendGrowingSpeech(world, thread, trimmed, aliveParticipants, responder, speechProfile);
+  }
+
+  // 5세 이상: 친구·연인·배우자와의 DM이라면 자연어 약속 문자를 먼저 읽어 본다
+  if (!isGroup && responder && canContactForHangout(responder.kind)) {
+    const promiseResult = handlePromiseChat(world, thread, responder, trimmed);
+    if (promiseResult) return promiseResult;
+  }
+
+  const analysis = analyzeMessage(trimmed);
+  pushMessage(thread, world, 'player', trimmed, 'text');
+
   for (const npcId of aliveParticipants) {
     const factor = isGroup ? 0.5 : 1;
     adjustRelation(
@@ -315,8 +591,6 @@ export function sendChatMessage(world: World, threadId: string, text: string): {
   }
 
   // 즉시 답장 (DM은 항상, 단체방은 한 명)
-  const responderId = isGroup ? aliveParticipants[Math.floor(Math.random() * aliveParticipants.length)] : aliveParticipants[0];
-  const responder = world.npcs[responderId];
   if (responder) {
     const tone = responseTone(world, analysis, isGroup, aliveParticipants);
     const replyText = isGroup ? groupReply(responder, analysis) : npcReply(world, responder, analysis, trimmed);
@@ -685,7 +959,7 @@ export function proposeMeetup(world: World, npcId: string): { ok: boolean; messa
   const npc = world.npcs[npcId];
   if (!npc || !npc.alive) return { ok: false, message: '약속을 잡을 수 없는 상대입니다.' };
   const age = getAge(world.player.birthDate, world.time);
-  if (age < 7) return { ok: false, message: '약속을 잡기엔 너무 어린 나이입니다. (7세부터)' };
+  if (age < 5) return { ok: false, message: '약속을 잡기엔 아직 어린 나이입니다. (5세부터)' };
   if (npc.regionId !== world.player.regionId) {
     return { ok: false, message: `${npc.name}은(는) ${getRegion(npc.regionId).shortName}에 있어요. 가까운 곳에 있을 때 약속을 잡을 수 있습니다.` };
   }
@@ -926,6 +1200,8 @@ export interface HangoutInviteOptions {
   hour: number;
   minute?: number;
   placeId: PlaceType;
+  /** 문자로 직접 친 원문 (있으면 이 문구를 플레이어 말풍선으로 남긴다) */
+  messageText?: string;
 }
 
 /**
@@ -937,7 +1213,7 @@ export function sendHangoutInvite(world: World, npcId: string, options: HangoutI
   const npc = world.npcs[npcId];
   if (!npc || !npc.alive) return { ok: false, message: '연락할 수 없는 상대입니다.' };
   const age = getAge(world.player.birthDate, world.time);
-  if (age < 7) return { ok: false, message: '약속을 잡기엔 너무 어린 나이입니다. (7세부터)' };
+  if (age < 5) return { ok: false, message: '약속을 잡기엔 아직 어린 나이입니다. (5세부터)' };
   if (!canContactForHangout(npc.kind)) return { ok: false, message: `${npc.name}에게는 놀자고 연락할 수 없어요.` };
   if (npc.regionId !== world.player.regionId) {
     return { ok: false, message: `${npc.name}은(는) ${getRegion(npc.regionId).shortName}에 있어요. 가까운 곳에 있을 때 약속을 잡을 수 있어요.` };
@@ -966,7 +1242,7 @@ export function sendHangoutInvite(world: World, npcId: string, options: HangoutI
     : group === 'lover'
       ? `우리 ${dateLabel} ${timeText}에 ${place.name}에서 데이트 어때? 보고 싶어 ♥`
       : `여보, ${dateLabel} ${timeText}에 ${place.name}에서 같이 시간 보내요!`;
-  pushMessage(thread, world, 'player', inviteText, 'text');
+  pushMessage(thread, world, 'player', options.messageText ?? inviteText, 'text');
 
   const busyActivity = isNpcBusyAt(npc, hour);
   let chance = (group === 'friend' ? 0.82 : 0.9) + (intimacy - 40) / 300 + (trust - 40) / 400 - conflict / 150;
@@ -1254,10 +1530,13 @@ export function sendHangoutText(world: World, promiseId: string, text: string): 
   if (!trimmed) return { ok: false, message: '한마디를 입력해 주세요.' };
   const npc = world.npcs[promise.npcId];
   if (!npc) return { ok: false, message: '상대를 찾을 수 없습니다.' };
+  // 아직 말이 서툰 나이라면 나이에 맞는 말로 바뀌어 전달된다
+  const speechProfile = getPlayerSpeechProfile(world.player, world.time);
+  const spoken = speechProfile.level < 4 ? transformPlayerSpeech(trimmed, speechProfile.age).spoken : trimmed;
   const analysis = analyzeMessage(trimmed);
   promise.hangoutLines = promise.hangoutLines ?? [];
-  promise.hangoutLines.push({ id: `hl_${promise.id}_p_${promise.hangoutLines.length}`, speaker: 'player', text: trimmed, kind: 'talk' });
-  const reply = npcReply(world, npc, analysis, trimmed);
+  promise.hangoutLines.push({ id: `hl_${promise.id}_p_${promise.hangoutLines.length}`, speaker: 'player', text: spoken, kind: 'talk' });
+  const reply = pickChildSpeechReply(speechProfile, npc, world.player.needs, trimmed) ?? npcReply(world, npc, analysis, trimmed);
   promise.hangoutLines.push({ id: `hl_${promise.id}_n_${promise.hangoutLines.length}`, speaker: 'npc', text: reply, kind: 'talk' });
   adjustRelation(world, npc.id, { trust: analysis.trust, intimacy: Math.max(1, analysis.intimacy), conflict: analysis.conflict });
   promise.hangoutAffection = (promise.hangoutAffection ?? 0) + Math.max(1, analysis.intimacy);

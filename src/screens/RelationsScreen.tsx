@@ -20,6 +20,8 @@ import {
 import { getRegion } from '../constants/regions';
 import { addDays, formatDateLabel, getAge, sameDate, weekdayIndex } from '../services/time';
 import { useGameState } from '../state/useGameState';
+import { useBackLayer } from '../state/BackNavigation';
+import { getPlayerSpeechProfile, speechHintFor } from '../services/speechDevelopment';
 import type { ConversationThread, GameDate, Npc, NpcKind, PlaceType, PromiseItem, World } from '../types/game';
 import { formatKoreanMoney } from '../utils/format';
 
@@ -47,6 +49,12 @@ export function RelationsScreen() {
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const [showGroupModal, setShowGroupModal] = useState(false);
   const [inviteNpcId, setInviteNpcId] = useState<string | null>(null);
+  // 뒤로가기: 가장 안쪽(최근에 연 것)부터 한 단계씩 닫는다
+  useBackLayer(tab === 'messages', () => setTab('list'));
+  useBackLayer(selectedThreadId !== null, () => setSelectedThreadId(null));
+  useBackLayer(selectedNpcId !== null, () => setSelectedNpcId(null));
+  useBackLayer(showGroupModal, () => setShowGroupModal(false));
+  useBackLayer(inviteNpcId !== null, () => setInviteNpcId(null));
   if (!world) return null;
 
   const npcs = Object.values(world.npcs).filter((npc) => npc.met || npc.kind !== 'other');
@@ -514,6 +522,7 @@ function ChatView({ world, thread, onBack, onInvite }: { world: World; thread: C
   const { actions } = useGameState();
   const [text, setText] = useState('');
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const speechHint = speechHintFor(getPlayerSpeechProfile(world.player, world.time));
 
   useEffect(() => {
     actions.markThreadRead(thread.id);
@@ -586,6 +595,11 @@ function ChatView({ world, thread, onBack, onInvite }: { world: World; thread: C
               ) : null}
               <div className={`chat-bubble${isMine ? ' chat-bubble--mine' : ''}${message.mood === 'angry' ? ' chat-bubble--angry' : ''}`}>
                 <p>{message.text}</p>
+                {message.originalText && message.originalText !== message.text ? (
+                  <span className="chat-bubble__original" title="플레이어가 하려던 말">
+                    하려던 말: {message.originalText}
+                  </span>
+                ) : null}
                 <em>{message.timeLabel}</em>
                 {promise ? (
                   <div className="promise-card">
@@ -665,7 +679,7 @@ function ChatView({ world, thread, onBack, onInvite }: { world: World; thread: C
             전송
           </button>
         </div>
-        <p className="chat-hint">문자 1통 = 5분 · 말투와 내용에 따라 신뢰·친밀감·갈등이 달라집니다.</p>
+        <p className="chat-hint">{speechHint ?? '문자 1통 = 5분 · 말투와 내용에 따라 신뢰·친밀감·갈등이 달라집니다.'}</p>
       </div>
     </div>
   );

@@ -1,21 +1,25 @@
 import type { World } from '../types/game';
 import { useGameState } from '../state/useGameState';
 import { getRegion } from '../constants/regions';
+import { useBackLayer } from '../state/BackNavigation';
 
 /** 인생 사건 선택 모달 — 선택을 해야만 닫힌다 */
 export function EventChoiceModal() {
   const { state, actions } = useGameState();
   const world = state.world;
-  if (!world || !world.pendingEvent || world.ending) return null;
-  const pending = world.pendingEvent;
+  const pending = world && !world.ending ? world.pendingEvent : null;
+  // 필수 선택 모달은 뒤로가기로 닫지 않고 뒤로가기 동작만 잡아 둔다
+  useBackLayer(Boolean(pending), () => undefined);
+  if (!world || !pending || world.ending) return null;
+  const pendingEvent = pending;
   return (
     <div className="modal-backdrop" role="presentation">
-      <div className="modal-card event-modal" role="dialog" aria-modal="true" aria-label={pending.title}>
+      <div className="modal-card event-modal" role="dialog" aria-modal="true" aria-label={pendingEvent.title}>
         <span className="event-modal__badge">인생 사건</span>
-        <h2 className="event-modal__title">{pending.title}</h2>
-        <p className="event-modal__text">{pending.text}</p>
+        <h2 className="event-modal__title">{pendingEvent.title}</h2>
+        <p className="event-modal__text">{pendingEvent.text}</p>
         <div className="event-modal__options">
-          {pending.options.map((option) => (
+          {pendingEvent.options.map((option) => (
             <button
               key={option.id}
               type="button"
@@ -38,6 +42,7 @@ export function EventChoiceModal() {
 /** 확인 대화상자 (덮어쓰기·삭제·불러오기 경고) */
 export function ConfirmDialog() {
   const { confirmRequest, actions } = useGameState();
+  useBackLayer(Boolean(confirmRequest), () => actions.resolveConfirm(false));
   if (!confirmRequest) return null;
   return (
     <div className="modal-backdrop" role="presentation">
@@ -77,6 +82,7 @@ export function ToastHost() {
 
 /** 자연스럽게 찾아온 생애 마무리 — 인생 요약 */
 export function EndingOverlay({ world, onClose, onNewLife }: { world: World; onClose: () => void; onNewLife: () => void }) {
+  useBackLayer(true, onClose);
   const ending = world.ending;
   if (!ending) return null;
   return (

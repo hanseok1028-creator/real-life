@@ -10,6 +10,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { StatusScreen } from './screens/StatusScreen';
 import { GameStateProvider } from './state/GameStateContext';
 import { useGameState } from './state/useGameState';
+import { BackNavigationProvider, ExitToast } from './state/BackNavigation';
 
 function ScreenRouter() {
   const { state } = useGameState();
@@ -74,6 +75,7 @@ function GameShell() {
         <HangoutOverlay />
         <ConfirmDialog />
         <ToastHost />
+        <ExitToast />
       </div>
     </div>
   );
@@ -82,7 +84,9 @@ function GameShell() {
 export default function App() {
   return (
     <GameStateProvider>
-      <GameShell />
+      <BackNavigationProvider>
+        <GameShell />
+      </BackNavigationProvider>
     </GameStateProvider>
   );
 }

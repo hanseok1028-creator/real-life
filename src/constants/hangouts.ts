@@ -1,4 +1,5 @@
 import type { NpcKind, PlaceType } from '../types/game';
+import { PLACES } from './places';
 
 /* ------------------------------------------------------------------ */
 /* 약속 장소 · 시간                                                     */
@@ -40,6 +41,19 @@ export const PROMISE_PLACES: PromisePlaceOption[] = [
 export function getPromisePlace(placeId?: PlaceType, fallbackName?: string): PromisePlaceOption {
   const found = placeId ? PROMISE_PLACES.find((place) => place.placeId === placeId) : undefined;
   if (found) return found;
+  // 문자로 직접 말한 장소(헬스장·학교·문화센터 등)도 실제 장소 정의로 이어 준다
+  if (placeId) {
+    const defined = PLACES.find((place) => place.id === placeId);
+    if (defined) {
+      return {
+        placeId: defined.id,
+        name: defined.name,
+        icon: defined.icon,
+        description: defined.description,
+        phrase: defined.name,
+      };
+    }
+  }
   const byName = fallbackName
     ? PROMISE_PLACES.find((place) => place.name === fallbackName || place.phrase === fallbackName || fallbackName.includes(place.name))
     : undefined;
@@ -885,6 +899,185 @@ export const HANGOUT_ACTIVITIES: HangoutActivityDef[] = [
       friend: ['ㅇㅋㅋ 나 신나는 거 틀게!', '좋아! 이 노래 좋아하는데 ㅋㅋ', '음악 들으면서 얘기하니 꿀이다.'],
       lover: ['신청곡 받나요? 나는 네가 좋아하는 노래 듣고 싶어 ♥', '이 노래 나오면 네 생각나… ♥', '나도 모르게 어깨가 들썩여 ㅎㅎ ♥'],
       spouse: ['좋아. 옛날에 자주 듣던 노래 틀어 볼까?', '우리 노래 같다. 오랜만에 듣네.', '음악 덕분에 분위기가 더 좋다.'],
+    },
+  },
+
+  /* ---------- 헬스장 ---------- */
+  {
+    id: 'gym_workout',
+    label: '같이 운동하기',
+    icon: '🏋️',
+    minutes: 60,
+    description: '나란히 기구를 쓰며 땀 흘린다',
+    places: ['gym'],
+    gain: { intimacy: 3, trust: 2, conflict: -1 },
+    playerLines: {
+      friend: '같이 한 세트씩 돌려 가면서 운동하자!',
+      lover: '같이 운동하니까 더 의욕 난다 ♥',
+      spouse: '여보, 오늘은 같이 땀 좀 흘려 볼까?',
+    },
+    npcLines: {
+      friend: ['ㅇㅋ! 나 먼저 러닝머신 뛸게!', '좋아, 무리하지 말고 같이 하자 ㅋㅋ', '운동 끝나고 단백질 먹어야 한다?'],
+      lover: ['응! 옆에서 자세 봐 줄게 ♥', '나 지치면 네가 손 잡아 주는 거야 ♥', '땀 흘리니 더 건강해 보여 ♥'],
+      spouse: ['그래, 천천히 오래 하자.', '오랜만에 같이 운동하니 좋네.', '무리하지 말고 내가 옆에서 챙겨 줄게.'],
+    },
+  },
+  {
+    id: 'gym_stretch',
+    label: '같이 스트레칭하기',
+    icon: '🧘',
+    minutes: 20,
+    description: '체조 매트 위에서 가볍게 몸을 풀어요',
+    places: ['gym'],
+    gain: { intimacy: 3, trust: 1, conflict: -2 },
+    playerLines: {
+      friend: '운동 전에 같이 스트레칭부터 하자!',
+      lover: '나 스트레칭 좀 도와줄래? ♥',
+      spouse: '몸 풀기부터 천천히 같이 하자.',
+    },
+    npcLines: {
+      friend: ['좋아! 내가 잘 가르쳐 줄게 ㅋㅋ', 'ㅇㅋ 천천히 늘려 보자~', '아 아… 여기까지가 한계야!'],
+      lover: ['응, 손 잡아 줄게 ♥ 조금만 더!', '네가 도와주니까 훨씬 편하다 ♥', '이렇게 가까이 있으니 운동이 안 되네 ♥'],
+      spouse: ['그래, 천천히. 무리하지 말고.', '같이 하니까 금방 풀린다.', '옆에서 봐 줄게, 조심히 해.'],
+    },
+  },
+  {
+    id: 'gym_smoothie',
+    label: '헬스장 단백질 음료 마시기',
+    icon: '🥤',
+    minutes: 20,
+    cost: 5_000,
+    description: '운동 후 시원한 단백질 음료를 나눠 마신다 (5천 원)',
+    places: ['gym'],
+    gain: { intimacy: 3, trust: 1, conflict: -1 },
+    playerLines: {
+      friend: '운동 끝났으니 단백질 음료 하나 마시자!',
+      lover: '운동한 뒤에 마시는 거 한 잔 어때? ♥',
+      spouse: '운동 끝나면 시원한 거 한 잔 마실까?',
+    },
+    npcLines: {
+      friend: ['오 좋아! 초코 맛으로!', 'ㅇㅋ 내가 살게 ㅋㅋ', '역시 운동 후에는 이 맛이지!'],
+      lover: ['응, 네가 고른 거 빨대 같이 꽂아 마시자 ♥', '운동 후 한 잔이 제일 달다 ♥', '네 거 한 모금 줘! ♥'],
+      spouse: ['그래, 한 잔씩 나누자.', '오늘 운동 잘했으니 맛있게 마셔.', '다음엔 집에서도 만들어 먹자.'],
+    },
+  },
+
+  /* ---------- 학교 ---------- */
+  {
+    id: 'school_walk',
+    label: '학교 운동장 산책하기',
+    icon: '🏫',
+    minutes: 30,
+    description: '운동장을 한 바퀴 걸으며 이야기해요',
+    places: ['school'],
+    gain: { intimacy: 3, trust: 1, conflict: -1 },
+    playerLines: {
+      friend: '학교 운동장 한 바퀴 돌면서 이야기하자!',
+      lover: '운동장 걷기 좋지? 같이 걸을래? ♥',
+      spouse: '학교가 이런 느낌이었지. 같이 걸어 볼까?',
+    },
+    npcLines: {
+      friend: ['ㅇㅋ! 한 바퀴 돌고 매점 가자 ㅋㅋ', '좋아, 학교 오니까 옛날 생각난다', '걸으면서 하는 수다가 제일 좋다!'],
+      lover: ['응, 손 잡고 걸으면 더 좋겠다 ♥', '운동장 보니까 우리 교실 생각난다 ♥', '너랑 걸으니꿈같은 기분 ♥'],
+      spouse: ['그래, 천천히 걸어 보자.', '학교 냄새가 새롭네.', '이런 시간이 참 좋다.'],
+    },
+  },
+  {
+    id: 'school_read',
+    label: '교실에서 같이 공부하기',
+    icon: '📖',
+    minutes: 45,
+    description: '빈 교실에 마주 앉아 책을 펼쳐요',
+    places: ['school'],
+    gain: { intimacy: 2, trust: 3, conflict: -1 },
+    playerLines: {
+      friend: '빈 교실 앉아서 같이 공부하자!',
+      lover: '같이 이거 풀어 보자… 모르면 알려 줄게 ♥',
+      spouse: '앉아서 책 한 권 같이 보자.',
+    },
+    npcLines: {
+      friend: ['ㅇㅋ 모르는 거 있으면 물어봐 ㅋㅋ', '좋아! 먼저 끝나는 사람이 간식 사기!', '같이 하니까 집중 잘 된다'],
+      lover: ['응, 내가 한 줄씩 읽어 줄까? ♥', '모르는 거 알려 주면 큰일 등의 수첩에 적어 둘게 ♥', '같이 공부하니 시간 가는 줄 모르겠다 ♥'],
+      spouse: ['그래, 조용히 같이 보자.', '이런 시간도 오랜만이네.', '네가 옆에 있으니 마음이 차분하다.'],
+    },
+  },
+  {
+    id: 'school_snack',
+    label: '매점에서 간식 사 먹기',
+    icon: '🍡',
+    minutes: 15,
+    cost: 3_000,
+    description: '매점에서 간식을 골라 나누어 먹는다 (3천 원)',
+    places: ['school'],
+    gain: { intimacy: 3, trust: 1, conflict: -1 },
+    playerLines: {
+      friend: '매점 가서 간식 사 먹자! 뭐가 좋아?',
+      lover: '매점 간식 하나 사서 반씩 나누어 먹자 ♥',
+      spouse: '매점 한 번 들를까? 먹을 거 사 가자.',
+    },
+    npcLines: {
+      friend: ['오 좋아! 나는 이거!', 'ㅋㅋㅋ 매점 간식은 못 참지!', '하나씩 사서 바꿔 먹자!'],
+      lover: ['응! 네가 고른 거 나도 한 입 먹을래 ♥', '같이 먹으면 뭐든 맛있어 ♥', '손에 묻은 거 닦아 줄게 ♥'],
+      spouse: ['그래, 후식으로 하나 사자.', '오랜만에 매점 가 보네 ㅎㅎ', '네 먹고 싶은 거 고르고.'],
+    },
+  },
+
+  /* ---------- 주민센터·문화센터 ---------- */
+  {
+    id: 'community_class',
+    label: '문화센터 체험 교실',
+    icon: '🎨',
+    minutes: 60,
+    description: '원데이 체험 수업을 함께 들어요',
+    places: ['community'],
+    gain: { intimacy: 4, trust: 2, conflict: -1 },
+    playerLines: {
+      friend: '문화센터에 원데이 체험 교실 있대! 같이 들을래?',
+      lover: '문화센터 체험 수업 같이 들어 보자 ♥ 커플 수업이라더라',
+      spouse: '여보, 문화센터에서 같이 뭐 배워 볼까?',
+    },
+    npcLines: {
+      friend: ['오 재밌겠다! 뭐 만드는 건데? ㅋㅋ', '좋아, 손재주 발휘해 보자!', 'ㅇㅋ! 체험 수업은 한 번쯤 들어 보고 싶었어'],
+      lover: ['응! 옆자리 앉아서 도와줄게 ♥', '우리가 만든 거 집에 놓으면 딱 좋겠다 ♥', '같이 배우니까 더 설레 ♥'],
+      spouse: ['그래, 뭐든 같이 배우면 좋지.', '오랜만에 둘이 뭔가 해 보네.', '잘 안 돼도 서로 웃자.'],
+    },
+  },
+  {
+    id: 'community_fair',
+    label: '문화센터 행사 구경하기',
+    icon: '🎪',
+    minutes: 30,
+    description: '주민센터에서 열린 행사 부스를 둘러본다',
+    places: ['community'],
+    gain: { intimacy: 3, trust: 1, conflict: -1 },
+    playerLines: {
+      friend: '주민센터에 행사 있대! 구경 가자 ㅋㅋ',
+      lover: '여기 행사 재밌어 보여… 같이 구경하자 ♥',
+      spouse: '여보, 행사 부스 구경하고 인사도 다니자.',
+    },
+    npcLines: {
+      friend: ['좋아! 체험 부스 다 돌아 보자!', 'ㅋㅋㅋ 사은품 챙겨 가야지!', '오 여기 뭐 하는 곳이지?'],
+      lover: ['응! 손 잡고 하나씩 둘러보자 ♥', '기념품 받으면 하나 줘야 해 ♥', '행사 구경하니 꿈같은 기분 ♥'],
+      spouse: ['그래, 부스가 꽤 많네.', '우리 동네 이런 행사가 있는지 몰랐다.', '한 바퀴 돌고 나서 차 마시자.'],
+    },
+  },
+  {
+    id: 'community_volunteer',
+    label: '같이 봉사활동 하기',
+    icon: '🤝',
+    minutes: 60,
+    description: '주민센터 봉사활동에 함께 참여한다',
+    places: ['community'],
+    gain: { intimacy: 3, trust: 3, conflict: -2 },
+    playerLines: {
+      friend: '여기 봉사활동 신청할 수 있대! 같이 할래?',
+      lover: '우리 같이 봉사 한 번 해 볼까? 의미 있을 것 같아 ♥',
+      spouse: '말도 있고 시간도 있고, 같이 봉사활동 할까?',
+    },
+    npcLines: {
+      friend: ['오 좋은데? 나도 할래!', 'ㅇㅋ 같이 하면 힘들어도 재밌겠다', '좋은 일 하면 기분 좋지!'],
+      lover: ['응, 너랑 같이하니까 더 의미 있는 것 같아 ♥', '우리가 도울 수 있는 게 있어서 다행이다 ♥', '뿌듯하고 뿌듯하다 ♥'],
+      spouse: ['그래, 같이 좋은 일 하자.', '우리도 누군가에게 도움이 되니 좋다.', '손발이 척척 맞네.'],
     },
   },
 

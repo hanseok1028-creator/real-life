@@ -426,6 +426,128 @@ export function getActions(world: World): ActionView[] {
     );
   }
 
+  /* ---------- 신생아(0세) 돌봄·성장 행동 ---------- */
+  if (age <= 0) {
+    actions.push(
+      makeAction({ id: 'baby_babble', label: '옹알이하기', icon: '👶', category: 'care', minutes: 10, featured: true, description: '기분 +4, 사회성 상승, 부모가 응애응애에 반갑게 답해 준다' }),
+      makeAction({ id: 'baby_hug', label: '엄마/아빠한테 안기기', icon: '🤗', category: 'care', minutes: 15, featured: true, description: '기분 +6, 스트레스 -4, 부모 친밀도 상승' }),
+      makeAction({ id: 'baby_cry_hungry', label: '배고프다고 울기', icon: '😢', category: 'basic', minutes: 10, featured: true, description: '부모가 분유를 물려 배고픔 해소 (+30)' }),
+      makeAction({ id: 'baby_tummy', label: '뒤집기 연습', icon: '🔄', category: 'health', minutes: 15, description: '체력·건강 상승, 성장 경험' }),
+      makeAction({ id: 'baby_mobile', label: '모빌 쳐다보기', icon: '🎠', category: 'hobby', minutes: 10, featured: true, description: '지능 상승, 기분 +4' }),
+      makeAction({ id: 'baby_finger', label: '손가락 잡기', icon: '👆', category: 'care', minutes: 10, description: '사회성 상승, 부모 친밀도 상승' }),
+      makeAction({ id: 'baby_pacifier', label: '쪽쪽이 물기', icon: '🍼', category: 'basic', minutes: 10, description: '기분 +5, 스트레스 -3' }),
+    );
+  }
+
+  /* ---------- 유아(1~6세) 놀이·성장 행동 ---------- */
+  if (age >= 1 && age <= 6) {
+    actions.push(
+      makeAction({ id: 'toddle_walk', label: '걸음마 연습', icon: '👣', category: 'health', minutes: 20, featured: true, description: '체력·건강 상승, 기분 +3' }),
+      makeAction({ id: 'block_stack', label: '블록 쌓기', icon: '🧱', category: 'hobby', minutes: 30, featured: true, description: '지능·기술 상승, 기분 +4' }),
+      makeAction({ id: 'picture_book', label: '그림책 보기', icon: '📖', category: 'study', minutes: 20, featured: true, description: '지능·사회성 상승, 기분 +2' }),
+      makeAction({ id: 'mimic_parent', label: '엄마 따라 말하기', icon: '🗣️', category: 'study', minutes: 15, description: '사회성·지능 상승, 부모 친밀도 상승' }),
+      makeAction({ id: 'doodle', label: '낙서하기', icon: '🖍️', category: 'hobby', minutes: 20, description: '기술·미술 숙련도 상승, 기분 +4' }),
+      makeAction({ id: 'ask_snack', label: '간식 조르기', icon: '🍪', category: 'care', minutes: 10, description: '배고픔 +20, 기분 +4, 부모 친밀도 상승' }),
+      makeAction({ id: 'doll_play', label: '인형이랑 놀기', icon: '🧸', category: 'hobby', minutes: 30, description: '기분 +5, 사회성 상승, 스트레스 -3' }),
+      makeAction({ id: 'playground', label: '놀이터 가기', icon: '🛝', category: 'social', minutes: 60, place: 'park', featured: true, description: '기분 +7, 사회성·체력 상승 (공원으로 이동)' }),
+    );
+  }
+
+  /* ---------- 아동(3~12세) 놀이·학교 밖 활동 ---------- */
+  if (age >= 3 && age <= 12) {
+    actions.push(
+      makeAction({ id: 'tag_game', label: '친구랑 술래잡기', icon: '🏃', category: 'social', minutes: 45, featured: true, description: '기분 +6, 사회성·체력 상승' }),
+      makeAction({ id: 'cartoons', label: '만화 보기', icon: '📺', category: 'hobby', minutes: 30, featured: true, description: '기분 +5, 스트레스 -4' }),
+      makeAction({
+        id: 'stationery_draw',
+        label: '문방구 뽑기',
+        icon: '🎁',
+        category: 'hobby',
+        minutes: 15,
+        cost: 1_000,
+        description: '설레는 랜덤 뽑기 (1,000원)',
+        reason: p.money + p.savings < 1_000 ? '용돈 1,000원이 부족합니다' : undefined,
+      }),
+      makeAction({ id: 'dictation', label: '받아쓰기 연습', icon: '✏️', category: 'study', minutes: 20, description: '학습 숙련도·지능 상승' }),
+      makeAction({ id: 'learn_bike', label: '자전거 배우기', icon: '🚲', category: 'health', minutes: 45, featured: true, description: '체력·자신감 상승, 기분 +5' }),
+      makeAction({ id: 'ask_allowance', label: '용돈 조르기', icon: '💰', category: 'money', minutes: 10, description: '부모님께 용돈 1,000원을 받는다' }),
+      makeAction({ id: 'console_game', label: '게임기 하기', icon: '🕹️', category: 'hobby', minutes: 45, featured: true, description: '기분 +8, 스트레스 -6, 기술 상승' }),
+      makeAction({ id: 'origami', label: '종이접기', icon: '🦢', category: 'hobby', minutes: 25, description: '기술·미술 숙련도 상승, 기분 +4' }),
+    );
+  }
+
+  /* ---------- 청소년 이상 일상·취미·성장 행동 ---------- */
+  if (age >= 7) {
+    actions.push(
+      makeAction({ id: 'stretch', label: '스트레칭', icon: '🧘', category: 'health', minutes: 15, description: '체력·건강 상승, 스트레스 -4' }),
+      makeAction({ id: 'watch_shorts', label: '유튜브·쇼츠 보기', icon: '▶️', category: 'hobby', minutes: 30, featured: true, description: '기분 +5, 스트레스 -5' }),
+      makeAction({ id: 'gossip_friend', label: '친구한테 썰 풀기', icon: '📣', category: 'social', minutes: 20, featured: true, description: '친구 친밀도 상승, 기분 +4' }),
+      makeAction({
+        id: 'cinema',
+        label: '영화 보기',
+        icon: '🎬',
+        category: 'hobby',
+        minutes: 120,
+        place: 'market',
+        cost: 12_000,
+        featured: true, description: '기분 +8, 스트레스 -8 (12,000원)',
+        reason: p.money + p.savings < 12_000 ? '영화 관람료 12,000원이 부족합니다' : undefined,
+      }),
+      makeAction({ id: 'family_check', label: '가족한테 안부 묻기', icon: '📞', category: 'social', minutes: 15, description: '가족 친밀도 상승, 기분 +3' }),
+      makeAction({ id: 'home_organize', label: '방 정리하기', icon: '🧹', category: 'life', minutes: 30, place: 'home', description: '청결 +15, 스트레스 -3, 기분 +2' }),
+      makeAction({ id: 'library_focus', label: '도서관에서 집중 공부', icon: '📚', category: 'study', minutes: 90, place: 'library', description: '지능·학습 숙련도 상승 (도서관으로 이동)' }),
+      makeAction({ id: 'park_jog', label: '공원 달리기', icon: '🏞️', category: 'health', minutes: 30, place: 'park', description: '체력·건강 상승, 스트레스 -5 (공원으로 이동)' }),
+    );
+  }
+
+  if (age >= 13) {
+    actions.push(
+      makeAction({ id: 'self_study', label: '독학하기', icon: '🧠', category: 'study', minutes: 60, featured: true, description: '지능·학습 숙련도 상승' }),
+      makeAction({ id: 'sns_post', label: 'SNS 올리기', icon: '📱', category: 'social', minutes: 20, featured: true, description: '평판·자신감 상승, 기분 +4' }),
+      makeAction({ id: 'running', label: '러닝하기', icon: '🏃‍♂️', category: 'health', minutes: 40, featured: true, description: '체력·건강 상승, 스트레스 -7' }),
+      makeAction({
+        id: 'cook_meal',
+        label: '집밥 요리하기',
+        icon: '🍲',
+        category: 'hobby',
+        minutes: 50,
+        cost: 5_000,
+        featured: true, description: '배고픔 +40, 요리 숙련도 상승 (5,000원)',
+        reason: p.money + p.savings < 5_000 ? '재료비 5,000원이 부족합니다' : undefined,
+      }),
+      makeAction({
+        id: 'karaoke',
+        label: '노래방 가기',
+        icon: '🎤',
+        category: 'hobby',
+        minutes: 90,
+        cost: 10_000,
+        featured: true, description: '기분 +10, 스트레스 -10 (10,000원)',
+        reason: p.money + p.savings < 10_000 ? '노래방비 10,000원이 부족합니다' : undefined,
+      }),
+      makeAction({ id: 'used_trade', label: '중고거래하기', icon: '📦', category: 'money', minutes: 30, featured: true, description: '안 쓰는 물건을 팔아 3,000원을 번다' }),
+      makeAction({
+        id: 'cafe_time',
+        label: '카페에서 여유 즐기기',
+        icon: '☕',
+        category: 'hobby',
+        minutes: 40,
+        place: 'cafe',
+        cost: 5_000,
+        description: '기분 +6, 스트레스 -6 (5,000원)',
+        reason: p.money + p.savings < 5_000 ? '음료값 5,000원이 부족합니다' : undefined,
+      }),
+      makeAction({ id: 'gym_workout', label: '헬스장 개인 운동', icon: '🏋️', category: 'health', minutes: 60, place: 'gym', description: '체력·건강 대폭 상승, 스트레스 -8 (헬스장으로 이동)' }),
+      makeAction({ id: 'walk_think', label: '산책하며 생각 정리', icon: '🌳', category: 'health', minutes: 30, description: '스트레스 -8, 회복력 상승, 기분 +4' }),
+    );
+  }
+
+  if (age >= 19) {
+    actions.push(
+      makeAction({ id: 'invest_study', label: '투자 공부하기', icon: '📈', category: 'money', minutes: 45, description: '재테크 숙련도·지능 상승' }),
+    );
+  }
+
   /* ---------- 특수 행동 ---------- */
   actions.push(
     makeAction({
@@ -750,6 +872,385 @@ export function executeAction(world: World, actionId: string): ActionExecutionRe
       addDiary(world, '지금까지의 인생 돌아보기', `${p.name}, 만 ${age}세. ${region.name}에서 살고 있다. 기분은 ${p.emotion.label}. 그동안 많은 일이 있었다.`);
       updateMood(world, 3, -3);
       message = '지금까지의 인생을 일기로 정리했습니다.';
+      break;
+    }
+    /* ---------- 신생아(0세) ---------- */
+    case 'baby_babble': {
+      updateMood(world, 4, -2);
+      p.abilities.social = clamp100(p.abilities.social + 0.4);
+      for (const npc of Object.values(world.npcs)) {
+        if (npc.alive && npc.kind === 'parent') adjustRelation(world, npc.id, { intimacy: 1 }, { text: '아기가 옹알이를 하자 부모가 반갑게 답해 주었다.', weight: 1 });
+      }
+      addExperience(world, 'baby_babble', '옹알이하기');
+      message = '옹알이를 했어요! 부모님이 "우쭈쭈, 옹알이도 잘하네!"라고 웃어 주셨어요.';
+      break;
+    }
+    case 'baby_hug': {
+      updateMood(world, 6, -4);
+      p.emotion.stress = clamp100(p.emotion.stress - 4);
+      p.needs.energy = clamp100(p.needs.energy + 3);
+      for (const npc of Object.values(world.npcs)) {
+        if (npc.alive && npc.kind === 'parent') adjustRelation(world, npc.id, { intimacy: 2 }, { text: '부모님 품에 안겨 포근한 시간을 보냈다.', weight: 1 });
+      }
+      addExperience(world, 'baby_hug', '부모님께 안기기');
+      message = '엄마/아빠 품에 안겨 꼬물꼬물… 마음이 포근해졌어요.';
+      break;
+    }
+    case 'baby_cry_hungry': {
+      p.needs.hunger = clamp100(p.needs.hunger + 30);
+      updateMood(world, 2, -1);
+      adjustRelation(world, 'parent_mother', { intimacy: 1 }, { text: '배고프다고 우는 아기에게 분유를 물렸다.', weight: 1 });
+      adjustRelation(world, 'parent_father', { intimacy: 1 });
+      message = '"응애응애!" 하고 울자 부모님이 분유를 물려 주었어요. 배가 든든해졌습니다.';
+      break;
+    }
+    case 'baby_tummy': {
+      p.abilities.stamina = clamp100(p.abilities.stamina + 0.6);
+      p.abilities.health = clamp100(p.abilities.health + 0.2);
+      p.needs.energy = clamp100(p.needs.energy - 4);
+      updateMood(world, 2, -1);
+      addExperience(world, 'baby_tummy', '뒤집기 연습');
+      message = '이리저리 꿈틀꿈틀… 뒤집기에 한 발짝 더 가까워졌어요!';
+      break;
+    }
+    case 'baby_mobile': {
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.3);
+      updateMood(world, 4, -2);
+      addExperience(world, 'baby_mobile', '모빌 쳐다보기');
+      message = '빙글빙글 도는 모빌을 한참 쳐다보았어요. 눈이 반짝반짝!';
+      break;
+    }
+    case 'baby_finger': {
+      p.abilities.social = clamp100(p.abilities.social + 0.2);
+      updateMood(world, 3, -1);
+      adjustRelation(world, 'parent_mother', { intimacy: 1 });
+      adjustRelation(world, 'parent_father', { intimacy: 1 });
+      addExperience(world, 'baby_finger', '손가락 잡기');
+      message = '엄마/아빠 손가락을 꼬옥 잡았어요. 꼼지락꼼지락, 힘이 제법 센데요?';
+      break;
+    }
+    case 'baby_pacifier': {
+      updateMood(world, 5, -3);
+      p.needs.cleanliness = clamp100(p.needs.cleanliness - 2);
+      message = '쪽쪽이를 물고 오물오물… 마음이 차분해졌어요.';
+      break;
+    }
+    /* ---------- 유아(1~6세) ---------- */
+    case 'toddle_walk': {
+      p.abilities.stamina = clamp100(p.abilities.stamina + 0.5);
+      p.abilities.health = clamp100(p.abilities.health + 0.2);
+      p.abilities.social = clamp100(p.abilities.social + 0.2);
+      p.needs.energy = clamp100(p.needs.energy - 5);
+      updateMood(world, 3, -1);
+      addExperience(world, 'toddle_walk', '걸음마 연습');
+      message = '한 걸음, 두 걸음… 걸음마가 점점 안정돼요!';
+      break;
+    }
+    case 'block_stack': {
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.4);
+      p.abilities.technical = clamp100(p.abilities.technical + 0.3);
+      p.needs.energy = clamp100(p.needs.energy - 3);
+      updateMood(world, 4, -2);
+      addExperience(world, 'block_stack', '블록 쌓기');
+      message = '블록을 높이높이 쌓았어요. 무너지기 직전의 아슬아슬한 탑!';
+      break;
+    }
+    case 'picture_book': {
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.3);
+      p.abilities.social = clamp100(p.abilities.social + 0.2);
+      addSkill(world, 'study', 1);
+      updateMood(world, 2, 0);
+      addExperience(world, 'picture_book', '그림책 보기');
+      message = '그림책을 보며 상상의 세계로 빠져들었어요.';
+      break;
+    }
+    case 'mimic_parent': {
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.2);
+      p.abilities.social = clamp100(p.abilities.social + 0.4);
+      addSkill(world, 'social', 1);
+      updateMood(world, 3, -1);
+      for (const npc of Object.values(world.npcs)) {
+        if (npc.alive && npc.kind === 'parent') adjustRelation(world, npc.id, { intimacy: 1 }, { text: '아기가 부모를 따라 말하기 시작했다.', weight: 1 });
+      }
+      addExperience(world, 'mimic_parent', '부모 따라 말하기');
+      message = '엄마 말을 따라 했어요: "엄마… 사랑해!" 부모님이 감동했어요.';
+      break;
+    }
+    case 'doodle': {
+      p.abilities.technical = clamp100(p.abilities.technical + 0.3);
+      addSkill(world, 'art', 2);
+      p.needs.energy = clamp100(p.needs.energy - 3);
+      updateMood(world, 4, -2);
+      addExperience(world, 'doodle', '낙서하기');
+      message = '벽과 종이에 낙서를 했어요. 우주를 그린 것 같기도 하고…';
+      break;
+    }
+    case 'ask_snack': {
+      p.needs.hunger = clamp100(p.needs.hunger + 20);
+      updateMood(world, 4, -1);
+      adjustRelation(world, 'parent_mother', { intimacy: 1 });
+      adjustRelation(world, 'parent_father', { intimacy: 1 });
+      message = '간식을 조르자 부모님이 웃으며 과자를 나눠 주셨어요.';
+      break;
+    }
+    case 'doll_play': {
+      updateMood(world, 5, -3);
+      p.abilities.social = clamp100(p.abilities.social + 0.3);
+      p.needs.energy = clamp100(p.needs.energy - 4);
+      addExperience(world, 'doll_play', '인형 놀이');
+      message = '인형이랑 소꿉놀이를 했어요. 인형도 배부르다고 해요!';
+      break;
+    }
+    case 'playground': {
+      p.placeId = 'park';
+      updateMood(world, 7, -2);
+      p.abilities.social = clamp100(p.abilities.social + 0.8);
+      p.abilities.stamina = clamp100(p.abilities.stamina + 0.3);
+      p.needs.energy = clamp100(p.needs.energy - 10);
+      p.needs.cleanliness = clamp100(p.needs.cleanliness - 5);
+      addExperience(world, 'playground', '놀이터 가기');
+      message = '놀이터에서 미끄럼틀을 타고 마음껏 뛰어놀았어요!';
+      break;
+    }
+    /* ---------- 아동(3~12세) ---------- */
+    case 'tag_game': {
+      updateMood(world, 6, -2);
+      p.abilities.social = clamp100(p.abilities.social + 0.6);
+      p.abilities.stamina = clamp100(p.abilities.stamina + 0.5);
+      p.needs.energy = clamp100(p.needs.energy - 10);
+      p.needs.cleanliness = clamp100(p.needs.cleanliness - 5);
+      addExperience(world, 'tag_game', '술래잡기');
+      message = '친구랑 술래잡기를 했어요. 숨이 차지만 정말 신났어요!';
+      break;
+    }
+    case 'cartoons': {
+      updateMood(world, 5, -4);
+      p.needs.energy = clamp100(p.needs.energy - 2);
+      message = '만화를 보며 깔깔 웃었어요. 다음 화가 궁금해요!';
+      break;
+    }
+    case 'stationery_draw': {
+      payFromAssets(world, 1_000);
+      p.totalSpent += 1_000;
+      const jackpot = Math.random() < 0.25;
+      updateMood(world, jackpot ? 10 : 2, -1);
+      p.abilities.technical = clamp100(p.abilities.technical + 0.1);
+      message = jackpot ? '문방구 뽑기에서 대박이 나왔어요! 친구들이 부러워해요!' : '문방구 뽑기를 했어요. 꽝이지만 뽑는 순간이 제일 설렜어요!';
+      break;
+    }
+    case 'dictation': {
+      addSkill(world, 'study', 3);
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.3);
+      updateMood(world, -1, 1);
+      addExperience(world, 'dictation', '받아쓰기 연습');
+      message = '받아쓰기 연습을 했어요. 틀린 글자는 세 번씩 써 보았어요.';
+      break;
+    }
+    case 'learn_bike': {
+      p.abilities.stamina = clamp100(p.abilities.stamina + 0.6);
+      p.abilities.health = clamp100(p.abilities.health + 0.3);
+      p.abilities.confidence = clamp100(p.abilities.confidence + 0.4);
+      p.needs.energy = clamp100(p.needs.energy - 10);
+      updateMood(world, 5, -2);
+      addExperience(world, 'learn_bike', '자전거 배우기');
+      message = '자전거 타는 법을 배웠어요. 넘어졌지만 다시 일어나 달려 보았어요!';
+      break;
+    }
+    case 'ask_allowance': {
+      p.money += 1_000;
+      p.totalEarned += 1_000;
+      updateMood(world, 3, -1);
+      adjustRelation(world, 'parent_mother', { intimacy: 1 });
+      adjustRelation(world, 'parent_father', { intimacy: 1 });
+      logTimeline(world, 'money', '부모님께 용돈을 조르는 데 성공했다.', '+1,000원');
+      message = '용돈 1,000원을 받았어요! 어디에 쓸지 고민이에요.';
+      break;
+    }
+    case 'console_game': {
+      updateMood(world, 8, -6);
+      p.abilities.technical = clamp100(p.abilities.technical + 0.3);
+      p.needs.energy = clamp100(p.needs.energy - 5);
+      addExperience(world, 'console_game', '게임기 하기');
+      message = '게임기로 한 판 승부! 이번 판은 아슬아슬하게 이겼어요.';
+      break;
+    }
+    case 'origami': {
+      p.abilities.technical = clamp100(p.abilities.technical + 0.3);
+      addSkill(world, 'art', 2);
+      updateMood(world, 4, -2);
+      addExperience(world, 'origami', '종이접기');
+      message = '종이를 접어 학을 만들었어요. 날개가 살짝 삐뚤빼뚤해도 귀여워요.';
+      break;
+    }
+    /* ---------- 청소년 이상 일상·취미·성장 ---------- */
+    case 'stretch': {
+      p.abilities.stamina = clamp100(p.abilities.stamina + 0.3);
+      p.abilities.health = clamp100(p.abilities.health + 0.2);
+      updateMood(world, 2, -4);
+      message = '기지개를 쭉! 몸이 한결 가벼워졌어요.';
+      break;
+    }
+    case 'watch_shorts': {
+      updateMood(world, 5, -5);
+      p.needs.energy = clamp100(p.needs.energy - 2);
+      message = '유튜브 쇼츠를 하나만 보려다 다섯 개나 봤어요… 재밌었어요!';
+      break;
+    }
+    case 'gossip_friend': {
+      updateMood(world, 4, -2);
+      p.abilities.social = clamp100(p.abilities.social + 0.4);
+      addSkill(world, 'social', 2);
+      for (const npc of Object.values(world.npcs)) {
+        if (npc.alive && npc.kind === 'friend') adjustRelation(world, npc.id, { intimacy: 2 }, { text: '친구에게 재미있는 이야기를 풀어 주었다.', weight: 1 });
+      }
+      addExperience(world, 'gossip_friend', '친구와 수다');
+      message = '친구한테 최근 있었던 일을 썰로 풀었어요. 웃음이 끊이지 않았어요.';
+      break;
+    }
+    case 'cinema': {
+      p.placeId = 'market';
+      payFromAssets(world, 12_000);
+      p.totalSpent += 12_000;
+      updateMood(world, 8, -8);
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.2);
+      p.needs.energy = clamp100(p.needs.energy - 5);
+      message = '영화를 봤어요. 팝콘 냄새까지 완벽했던 상영관!';
+      break;
+    }
+    case 'family_check': {
+      updateMood(world, 3, -1);
+      p.abilities.social = clamp100(p.abilities.social + 0.2);
+      for (const npc of Object.values(world.npcs)) {
+        if (npc.alive && (npc.kind === 'parent' || npc.kind === 'sibling')) adjustRelation(world, npc.id, { intimacy: 2 }, { text: '가족에게 안부를 물었다.', weight: 1 });
+      }
+      addExperience(world, 'family_check', '가족에게 안부 묻기');
+      message = '가족에게 안부 전화를 걸었어요. 반가운 목소리를 들었어요.';
+      break;
+    }
+    case 'home_organize': {
+      p.placeId = 'home';
+      p.needs.cleanliness = clamp100(p.needs.cleanliness + 15);
+      updateMood(world, 2, -3);
+      message = '방을 깨끗하게 정리했어요. 책상 위가 보이니 마음도 상쾌해요.';
+      break;
+    }
+    case 'library_focus': {
+      p.placeId = 'library';
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.8);
+      addSkill(world, 'study', 4);
+      p.needs.energy = clamp100(p.needs.energy - 10);
+      updateMood(world, -1, 1);
+      addExperience(world, 'library_focus', '도서관 집중 공부');
+      message = '도서관에서 휴대폰 없이 집중 공부했어요. 머리가 빡빡 채워지는 기분!';
+      break;
+    }
+    case 'park_jog': {
+      p.placeId = 'park';
+      p.abilities.stamina = clamp100(p.abilities.stamina + 0.5);
+      p.abilities.health = clamp100(p.abilities.health + 0.3);
+      updateMood(world, 4, -5);
+      p.needs.energy = clamp100(p.needs.energy - 8);
+      p.needs.cleanliness = clamp100(p.needs.cleanliness - 4);
+      message = '공원을 한 바퀴 달렸어요. 바람이 상쾌했어요!';
+      break;
+    }
+    case 'self_study': {
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.5);
+      addSkill(world, 'study', 3);
+      p.needs.energy = clamp100(p.needs.energy - 6);
+      updateMood(world, 0, 1);
+      addExperience(world, 'self_study', '독학하기');
+      message = '혼자 독학을 했어요. 모르던 개념이 하나 손에 잡혔어요.';
+      break;
+    }
+    case 'sns_post': {
+      updateReputation(world, 1);
+      p.abilities.confidence = clamp100(p.abilities.confidence + 0.3);
+      p.abilities.social = clamp100(p.abilities.social + 0.3);
+      updateMood(world, 4, -2);
+      addExperience(world, 'sns_post', 'SNS 올리기');
+      message = 'SNS에 사진을 올렸어요. 좋아요 알림이 하나둘 울려요!';
+      break;
+    }
+    case 'running': {
+      p.abilities.stamina = clamp100(p.abilities.stamina + 0.8);
+      p.abilities.health = clamp100(p.abilities.health + 0.4);
+      addSkill(world, 'exercise', 3);
+      updateMood(world, 3, -7);
+      p.needs.energy = clamp100(p.needs.energy - 12);
+      p.needs.cleanliness = clamp100(p.needs.cleanliness - 5);
+      addExperience(world, 'running', '러닝하기');
+      message = '러닝을 하고 나니 땀이 뻔질나요. 머리가 맑아졌어요!';
+      break;
+    }
+    case 'cook_meal': {
+      payFromAssets(world, 5_000);
+      p.totalSpent += 5_000;
+      p.needs.hunger = clamp100(p.needs.hunger + 40);
+      addSkill(world, 'cooking', 3);
+      p.abilities.technical = clamp100(p.abilities.technical + 0.3);
+      updateMood(world, 3, -2);
+      addExperience(world, 'cook_meal', '집밥 요리하기');
+      message = '직접 집밥을 차렸어요. 냄비 하나로도 괜찮은 한 끼 완성!';
+      break;
+    }
+    case 'karaoke': {
+      payFromAssets(world, 10_000);
+      p.totalSpent += 10_000;
+      updateMood(world, 10, -10);
+      addSkill(world, 'music', 3);
+      p.abilities.appearance = clamp100(p.abilities.appearance + 0.2);
+      p.needs.energy = clamp100(p.needs.energy - 10);
+      addExperience(world, 'karaoke', '노래방 가기');
+      message = '노래방에서 목이 터져라 불렀어요. 스트레스가 싹 날아갔어요!';
+      break;
+    }
+    case 'used_trade': {
+      p.money += 3_000;
+      p.totalEarned += 3_000;
+      addSkill(world, 'finance', 1);
+      updateMood(world, 2, -1);
+      logTimeline(world, 'money', '안 쓰는 물건을 중고거래로 팔았다.', '+3,000원');
+      addExperience(world, 'used_trade', '중고거래');
+      message = '안 쓰는 물건을 중고거래로 팔았어요. 3,000원이 통장에 들어왔어요.';
+      break;
+    }
+    case 'cafe_time': {
+      p.placeId = 'cafe';
+      payFromAssets(world, 5_000);
+      p.totalSpent += 5_000;
+      updateMood(world, 6, -6);
+      p.abilities.appearance = clamp100(p.abilities.appearance + 0.2);
+      message = '카페에서 향긋한 커피 한 잔. 여유로운 시간이었어요.';
+      break;
+    }
+    case 'gym_workout': {
+      p.placeId = 'gym';
+      p.abilities.stamina = clamp100(p.abilities.stamina + 1.2);
+      p.abilities.health = clamp100(p.abilities.health + 0.5);
+      addSkill(world, 'exercise', 4);
+      updateMood(world, 3, -8);
+      p.needs.energy = clamp100(p.needs.energy - 15);
+      p.needs.cleanliness = clamp100(p.needs.cleanliness - 8);
+      p.needs.hunger = clamp100(p.needs.hunger - 6);
+      addExperience(world, 'gym_workout', '헬스장 개인 운동');
+      message = '헬스장에서 제대로 땀을 흘렸어요. 근육이 회복되는 기분!';
+      break;
+    }
+    case 'walk_think': {
+      updateMood(world, 4, -8);
+      p.abilities.resilience = clamp100(p.abilities.resilience + 0.3);
+      p.abilities.health = clamp100(p.abilities.health + 0.2);
+      addExperience(world, 'walk_think', '생각 정리 산책');
+      message = '산책하며 고민을 하나씩 정리했어요. 걸을수록 생각이 맑아져요.';
+      break;
+    }
+    case 'invest_study': {
+      addSkill(world, 'finance', 3);
+      p.abilities.intelligence = clamp100(p.abilities.intelligence + 0.3);
+      updateMood(world, 1, 0);
+      addExperience(world, 'invest_study', '투자 공부');
+      message = '투자 공부를 했어요. 수익보다 원칙이 먼저라는 걸 배웠어요.';
       break;
     }
     default: {

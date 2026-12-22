@@ -37,6 +37,17 @@ def dismiss_toast(page):
         pass
 
 
+def pause_auto_time(page):
+    """자동 시간 진행을 잠시 멈춰 정확한 시간 검증(08:00→08:30 등)을 유지한다."""
+    try:
+        btn = page.locator('[data-time-auto][aria-pressed="true"]')
+        if btn.count() > 0:
+            btn.first.click()
+            page.wait_for_timeout(80)
+    except Exception:
+        pass
+
+
 def wait_toast(page, timeout=5000):
     page.wait_for_selector(".toast-host", timeout=timeout)
     return page.inner_text(".toast-host")
@@ -90,6 +101,7 @@ def main():
         page.click('[data-gender="female"]')
         page.click('[data-action="start-new-life"]')
         page.wait_for_selector(".home-screen", timeout=10000)
+        pause_auto_time(page)
         page.wait_for_timeout(500)
         world = get_save(page)
         check("새 인생 생성: 이름", world["player"]["name"] == "김하늘", world["player"]["name"])
@@ -518,6 +530,7 @@ def main():
         state_before_reload = get_save(page)
         page.reload(wait_until="networkidle")
         page.wait_for_selector(".home-screen", timeout=10000)
+        pause_auto_time(page)
         page.wait_for_timeout(400)
         state_after_reload = get_save(page)
         check("새로고침 후 자동 저장 유지", state_after_reload["player"]["name"] == state_before_reload["player"]["name"] and

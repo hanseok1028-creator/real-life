@@ -11,6 +11,7 @@ import { getSituationText, getTodaySchedule } from '../services/world';
 import { canContactForHangout, formatHourLabel, getPromisePlace } from '../constants/hangouts';
 import { getAge, getHolidayName } from '../services/time';
 import { useGameState } from '../state/useGameState';
+import { useBackLayer } from '../state/BackNavigation';
 import { formatKoreanMoney } from '../utils/format';
 
 const ACTION_ORDER = [
@@ -29,6 +30,27 @@ const ACTION_ORDER = [
   'make_friend',
   'hospital',
   'rest',
+  'baby_babble',
+  'baby_hug',
+  'baby_cry_hungry',
+  'baby_mobile',
+  'toddle_walk',
+  'block_stack',
+  'picture_book',
+  'playground',
+  'tag_game',
+  'cartoons',
+  'learn_bike',
+  'console_game',
+  'watch_shorts',
+  'gossip_friend',
+  'self_study',
+  'sns_post',
+  'running',
+  'cinema',
+  'cook_meal',
+  'karaoke',
+  'used_trade',
 ];
 
 function actionPriority(action: ActionView): number {
@@ -55,6 +77,7 @@ export function HomeScreen() {
   const { state, actions } = useGameState();
   const world = state.world;
   const [sheet, setSheet] = useState<'all' | 'skip' | null>(null);
+  useBackLayer(sheet !== null, () => setSheet(null));
   if (!world) return null;
 
   const player = world.player;
@@ -231,6 +254,45 @@ export function HomeScreen() {
         </div>
       ) : null}
 
+      <div className="time-dock" role="group" aria-label="시간 진행 속도와 빨리감기">
+        <button
+          type="button"
+          className={`time-chip time-chip--auto${state.autoSpeed > 0 ? ' is-on' : ''}`}
+          data-time-auto
+          aria-pressed={state.autoSpeed > 0}
+          aria-label={state.autoSpeed > 0 ? '자동 시간 진행 일시정지' : '자동 시간 진행 시작'}
+          onClick={() => actions.setAutoSpeed(state.autoSpeed === 0 ? 1 : 0)}
+        >
+          {state.autoSpeed === 0 ? '▶ 자동' : '⏸ 자동'}
+        </button>
+        {([1, 3, 10] as const).map((speed) => (
+          <button
+            key={speed}
+            type="button"
+            className={`time-chip time-chip--speed${state.autoSpeed === speed ? ' is-on' : ''}`}
+            data-time-speed={speed}
+            aria-pressed={state.autoSpeed === speed}
+            aria-label={`자동 시간 ${speed}배속`}
+            onClick={() => actions.setAutoSpeed(speed)}
+          >
+            {speed}x
+          </button>
+        ))}
+        <span className="time-dock__divider" aria-hidden="true" />
+        <button type="button" className="time-chip time-chip--jump" data-time-skip="hour" aria-label="1시간 보내기" onClick={() => actions.skipHours(1)}>
+          +1시간
+        </button>
+        <button type="button" className="time-chip time-chip--jump" data-time-skip="day" aria-label="하루 보내기" onClick={() => actions.skipDays(1)}>
+          +하루
+        </button>
+        <button type="button" className="time-chip time-chip--jump" data-time-skip="month" aria-label="한 달 보내기" onClick={() => actions.skipDays(30)}>
+          +한 달
+        </button>
+        <button type="button" className="time-chip time-chip--jump" data-time-skip="year" aria-label="1년 보내기" onClick={() => actions.skipDays(365)}>
+          +1년
+        </button>
+      </div>
+
       {ending ? (
         <section className="home-ending-card" aria-label="인생 요약">
           <strong>{player.name}의 인생이 마무리되었습니다</strong>
@@ -335,6 +397,18 @@ export function HomeScreen() {
                 하루 일과(식사·수면·등교·출근)를 자동으로 보내고 시간을 진행합니다. 도중에 인생 사건이 생기면 멈춥니다.
               </p>
               <div className="skip-options">
+                <button
+                  type="button"
+                  className="skip-option"
+                  data-skip-option="hour"
+                  onClick={() => {
+                    setSheet(null);
+                    actions.skipHours(1);
+                  }}
+                >
+                  <strong>1시간 보내기</strong>
+                  <span>1시간 진행 · 시간대에 따라 욕구·날씨가 바뀝니다</span>
+                </button>
                 <button
                   type="button"
                   className="skip-option"

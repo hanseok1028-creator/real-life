@@ -6,6 +6,7 @@ import { getActions } from '../services/actions';
 import { getAvailablePlaces, getTravelOptions, type TravelMode } from '../services/travel';
 import { getAge } from '../services/time';
 import { useGameState } from '../state/useGameState';
+import { useBackLayer } from '../state/BackNavigation';
 import type { PlaceType, RegionId, World } from '../types/game';
 import { formatKoreanMoney } from '../utils/format';
 
@@ -25,6 +26,8 @@ export function MapScreen() {
   useEffect(() => {
     if (currentPlaceId) setSelectedPlace(currentPlaceId);
   }, [currentPlaceId]);
+  // 뒤로가기: 열린 지역 여행 패널을 먼저 닫는다
+  useBackLayer(selectedRegionId !== null, () => setSelectedRegionId(null));
   if (!world) return null;
   const player = world.player;
   const current = getRegion(player.regionId);
